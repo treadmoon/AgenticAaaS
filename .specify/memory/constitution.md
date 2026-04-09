@@ -1,50 +1,76 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# BabataHR Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Intent-Based Change (意图驱动)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+所有变更必须通过 `Intent` 发起，由 Agent 评估 `Policy` 后执行。严禁直接 CRUD 数据库或绕过意图层修改状态。
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**理由**：保证所有变更都可被审计、评估和回滚，避免幽灵操作。
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Zero-Orphan Policy (零孤儿原则)
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+任何实体变动后不得逻辑孤立。调岗必有去向，离职必有交接，权限必须回收。
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**理由**：防止组织架构出现"黑洞"，确保业务连续性。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Temporal Traceability (时间旅行)
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+数据不可物理删除。所有变动必须基于事件溯源（Event Sourcing），支持查询历史任意时刻的架构快照。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**理由**：满足审计要求，支持任意时间点的回溯分析和责任认定。
+
+### IV. Cost-Awareness (成本觉醒)
+
+任何涉及人/岗的变动，必须实时计算对 `BudgetBucket`（预算桶）的影响。超标操作必须挂起并请求人工干预。
+
+**理由**：将成本意识嵌入每次变动的决策节点，避免预算失控。
+
+### V. Test-Driven Development (测试优先) — NON-NEGOTIABLE
+
+所有功能代码必须先写测试，测试通过后再写业务代码。遵循 Red-Green-Refactor 循环。
+
+**理由**：确保代码质量，防止回归，保持设计驱动而非实现驱动的开发节奏。
+
+### VI. API Contract First (契约优先)
+
+所有对外接口必须先定义契约（请求/响应格式、错误码），再实现业务逻辑。
+
+**理由**：前后端解耦，明确协议边界，减少沟通误差。
+
+### VII. No Hardcoded Secrets (禁止硬编码)
+
+所有密码、密钥、Token、连接字符串等敏感信息必须通过环境变量注入，禁止硬编码在源代码中。
+
+**理由**：防止敏感信息泄露到代码仓库，符合安全最佳实践。
+
+### VIII. Documentation Required (文档必需)
+
+每个新模块必须包含 README，说明其职责、接口和已知限制。
+
+**理由**：降低知识传递成本，让后续维护者有据可查。
+
+## Quality Gates (质量门控)
+
+所有 Pull Request 必须满足以下条件才能合并：
+
+1. **Review 要求**：至少 1 人 Review 通过
+2. **测试覆盖率**：整体覆盖率 ≥ 80%，关键路径覆盖率 ≥ 90%
+3. **TDD 验证**：新功能提交必须包含对应的测试文件，PR 必须展示 Red-Green-Refactor 过程
+4. **契约验证**：API 变更必须同步更新契约文档
+5. **安全检查**：禁止硬编码敏感信息，必须通过 CI 检查
+
+## Security Constraints (安全约束)
+
+1. 所有用户输入必须验证，不信任任何外部数据
+2. 敏感操作（离职删除、预算修改）必须记录操作日志
+3. API 密钥和数据库密码仅允许通过环境变量配置
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- **宪法优先**：本宪法高于其他所有实践准则。任何其他规则不得与宪法冲突。
+- **修订规则**：宪法修订需经过文档化提议、评审、迁移计划三步。
+- **合规验证**：所有 PR 和 Review 必须验证合规性。
+- **复杂度问责**：任何引入显著复杂度的决策必须提供书面理由。
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-04-05 | **Last Amended**: 2026-04-05
