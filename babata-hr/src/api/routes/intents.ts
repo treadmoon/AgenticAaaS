@@ -9,10 +9,7 @@ import { CycleDetectionPolicy } from '../../policies/cycle-detection.policy.js';
 import {
   CreateIntentSchema,
   IntentIdSchema,
-  UpdateIntentStatusSchema,
-  PaginationSchema,
-  IntentTypeSchema,
-  IntentStatusSchema
+  UpdateIntentStatusSchema
 } from '../../lib/validation.js';
 
 export async function intentsRouter(app: FastifyInstance): Promise<void> {

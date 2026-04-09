@@ -6,9 +6,7 @@ import { NodeService } from '../../services/node.service.js';
 import {
   CreateNodeSchema,
   UpdateNodeSchema,
-  NodeIdSchema,
-  PaginationSchema,
-  NodeTypeSchema
+  NodeIdSchema
 } from '../../lib/validation.js';
 
 export async function nodesRouter(app: FastifyInstance): Promise<void> {

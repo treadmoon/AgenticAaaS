@@ -6,9 +6,7 @@ import { PositionService } from '../../services/position.service.js';
 import {
   CreatePositionSchema,
   UpdatePositionSchema,
-  PositionIdSchema,
-  PaginationSchema,
-  PositionStatusSchema
+  PositionIdSchema
 } from '../../lib/validation.js';
 
 export async function positionsRouter(app: FastifyInstance): Promise<void> {

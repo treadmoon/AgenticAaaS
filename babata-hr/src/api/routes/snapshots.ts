@@ -4,8 +4,6 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { SnapshotService } from '../../services/snapshot.service.js';
 import { EventService } from '../../services/event.service.js';
-import { SnapshotQuerySchema, ActorHistoryQuerySchema } from '../../lib/validation.js';
-
 export async function snapshotsRouter(app: FastifyInstance): Promise<void> {
   const snapshotService = new SnapshotService(app.ctx.prisma);
   const eventService = new EventService(app.ctx.prisma);

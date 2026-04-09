@@ -6,9 +6,7 @@ import { ActorService } from '../../services/actor.service.js';
 import {
   CreateActorSchema,
   UpdateActorSchema,
-  ActorIdSchema,
-  PaginationSchema,
-  ActorStatusSchema
+  ActorIdSchema
 } from '../../lib/validation.js';
 
 export async function actorsRouter(app: FastifyInstance): Promise<void> {

@@ -2,7 +2,7 @@
 // Centralized error handling for Fastify
 
 import { FastifyError, FastifyRequest, FastifyReply } from 'fastify';
-import { BabataHRError, formatError, isBabataHRError } from '../../lib/errors.js';
+import { formatError, isBabataHRError } from '../../lib/errors.js';
 
 export async function errorHandler(
   error: FastifyError | Error,
