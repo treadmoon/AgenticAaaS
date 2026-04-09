@@ -1,0 +1,104 @@
+// Positions Router - BabataHR
+// REST API routes for Position management
+
+import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { PositionService } from '../../services/position.service.js';
+import {
+  CreatePositionSchema,
+  UpdatePositionSchema,
+  PositionIdSchema,
+  PaginationSchema,
+  PositionStatusSchema
+} from '../../lib/validation.js';
+
+export async function positionsRouter(app: FastifyInstance): Promise<void> {
+  const positionService = new PositionService(app.ctx.prisma);
+
+  app.get('/', {
+    schema: {
+      querystring: {
+        type: 'object',
+        properties: {
+          page: { type: 'integer', minimum: 1 },
+          limit: { type: 'integer', minimum: 1, maximum: 100 },
+          nodeId: { type: 'string', format: 'uuid' },
+          status: { type: 'string', enum: ['VACANT', 'OCCUPIED', 'ARCHIVED'] }
+        }
+      }
+    }
+  }, async (request: FastifyRequest<{ Querystring: { page?: number; limit?: number; nodeId?: string; status?: 'VACANT' | 'OCCUPIED' | 'ARCHIVED' } }>, reply: FastifyReply) => {
+    const { page, limit, nodeId, status } = request.query;
+    const result = await positionService.list({ page, limit, nodeId, status });
+
+    return reply.send({
+      data: result.positions,
+      meta: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit
+      }
+    });
+  });
+
+  app.get('/:positionId', {
+    schema: {
+      params: PositionIdSchema
+    }
+  }, async (request: FastifyRequest<{ Params: { positionId: string } }>, reply: FastifyReply) => {
+    const { positionId } = request.params;
+    const position = await positionService.getByIdWithDetails(positionId);
+
+    return reply.send({ data: position });
+  });
+
+  app.get('/:positionId/chain', {
+    schema: {
+      params: PositionIdSchema
+    }
+  }, async (request: FastifyRequest<{ Params: { positionId: string } }>, reply: FastifyReply) => {
+    const { positionId } = request.params;
+    const chain = await positionService.getReportsChain(positionId);
+
+    return reply.send({ data: chain });
+  });
+
+  app.post('/', {
+    schema: {
+      body: CreatePositionSchema
+    }
+  }, async (request: FastifyRequest<{ Body: { title: string; nodeId: string; reportsToId?: string | null; proxyId?: string | null; compPackageId?: string | null; status?: 'VACANT' | 'OCCUPIED' | 'ARCHIVED' } }>, reply: FastifyReply) => {
+    const position = await positionService.create(request.body);
+
+    return reply.status(201).send({ data: position });
+  });
+
+  app.patch('/:positionId', {
+    schema: {
+      params: PositionIdSchema,
+      body: UpdatePositionSchema
+    }
+  }, async (request: FastifyRequest<{ Params: { positionId: string }; Body: { title?: string; reportsToId?: string | null; proxyId?: string | null; status?: 'VACANT' | 'OCCUPIED' | 'ARCHIVED' } }>, reply: FastifyReply) => {
+    const { positionId } = request.params;
+    const position = await positionService.update(positionId, request.body);
+
+    return reply.send({ data: position });
+  });
+
+  app.post('/:positionId/comp-package/:compPackageId', {
+    schema: {
+      params: {
+        type: 'object',
+        required: ['positionId', 'compPackageId'],
+        properties: {
+          positionId: { type: 'string', format: 'uuid' },
+          compPackageId: { type: 'string', format: 'uuid' }
+        }
+      }
+    }
+  }, async (request: FastifyRequest<{ Params: { positionId: string; compPackageId: string } }>, reply: FastifyReply) => {
+    const { positionId, compPackageId } = request.params;
+    const position = await positionService.linkCompPackage(positionId, compPackageId);
+
+    return reply.send({ data: position });
+  });
+}

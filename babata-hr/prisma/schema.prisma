@@ -1,0 +1,270 @@
+// BabataHR Prisma Schema
+// BabataHR - Agentic Organization Management System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Core Entities
+// ============================================================================
+
+model Actor {
+  id         String       @id @default(uuid())
+  name       String
+  email      String       @unique
+  skillTags  String[]
+  status     ActorStatus  @default(ONBOARDING)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  // Relations
+  currentPositionId String?
+  currentPosition   Position?  @relation("ActorCurrentPosition", fields: [currentPositionId], references: [id])
+  positions         Position[] @relation("ActorPositions")
+
+  // Events
+  events            Event[]
+
+  // Intents created by this actor
+  createdIntents    Intent[]   @relation("ActorCreatedIntents")
+
+  // Manager of nodes
+  managedNodes      Node[]     @relation("NodeManager")
+
+  // Proxy for other actors
+  proxiedFor        Position[] @relation("PositionProxy")
+
+  @@index([status])
+  @@index([email])
+}
+
+enum ActorStatus {
+  ONBOARDING  // 入职中
+  ACTIVE      // 在职
+  INACTIVE    // 休假
+  OFFBOARDING // 离职中
+  TERMINATED  // 已离职
+}
+
+// ============================================================================
+
+model Position {
+  id         String        @id @default(uuid())
+  title      String
+  status     PositionStatus @default(VACANT)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  // Relations
+  nodeId     String
+  node      Node          @relation(fields: [nodeId], references: [id])
+
+  roleId     String?
+
+  reportsToId String?
+  reportsTo   Position?   @relation("PositionReportsTo", fields: [reportsToId], references: [id])
+  reports     Position[]  @relation("PositionReportsTo")
+
+  // CompPackage
+  compPackageId String?
+  compPackage  CompPackage? @relation(fields: [compPackageId], references: [id])
+
+  // Proxy
+  proxyId    String?
+  proxy      Actor?       @relation("PositionProxy", fields: [proxyId], references: [id])
+
+  // Actors in this position
+  actors     Actor[]      @relation("ActorPositions")
+  currentActor Actor?     @relation("ActorCurrentPosition")
+
+  // Intents targeting this position
+  intents    Intent[]
+
+  @@index([nodeId])
+  @@index([reportsToId])
+  @@index([status])
+}
+
+enum PositionStatus {
+  VACANT    // 空缺
+  OCCUPIED  // 已占用
+  ARCHIVED  // 已归档
+}
+
+// ============================================================================
+
+model Node {
+  id          String    @id @default(uuid())
+  name        String
+  type        NodeType
+  budgetLimit Decimal   @db.Decimal(15, 2)
+  hcQuota     Int
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  parentId   String?
+  parent     Node?     @relation("NodeHierarchy", fields: [parentId], references: [id])
+  children   Node[]    @relation("NodeHierarchy")
+
+  // Manager
+  managerId  String?
+  manager    Actor?    @relation("NodeManager", fields: [managerId], references: [id])
+
+  // Positions in this node
+  positions  Position[]
+
+  @@index([parentId])
+  @@index([type])
+}
+
+enum NodeType {
+  COMPANY     // 公司
+  DIVISION    // 事业部
+  DEPARTMENT  // 部门
+  TEAM        // 小组
+}
+
+// ============================================================================
+
+model CompPackage {
+  id           String   @id @default(uuid())
+  name         String
+  basePay      Decimal  @db.Decimal(15, 2)
+  bonusRatio   Decimal  @db.Decimal(5, 4)  // 0.0 - 1.0
+  allowance    Decimal  @db.Decimal(15, 2)
+  gradeBand    String             // e.g., "A1", "B2"
+  annualCost   Decimal  @db.Decimal(15, 2) // 计算得出
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  positions    Position[]
+
+  @@index([gradeBand])
+}
+
+// ============================================================================
+
+model Intent {
+  id         String      @id @default(uuid())
+  type       IntentType
+  status     IntentStatus @default(PENDING)
+  reason     String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  // Relations
+  actorId     String
+  actor      Actor       @relation(fields: [actorId], references: [id])
+
+  positionId  String?
+  position    Position?   @relation(fields: [positionId], references: [id])
+
+  compPackageId String?
+
+  createdById String
+  createdBy  Actor       @relation("ActorCreatedIntents", fields: [createdById], references: [id])
+
+  // Policy evaluations
+  evaluations PolicyEvaluation[]
+
+  // Events
+  events      Event[]
+
+  @@index([actorId, status])
+  @@index([createdAt])
+}
+
+enum IntentType {
+  ASSIGN      // 入职分配
+  TRANSFER    // 调岗
+  TERMINATE   // 离职
+  UPDATE_COMP // 更新薪酬
+}
+
+enum IntentStatus {
+  PENDING    // 待处理
+  APPROVED   // 已批准
+  REJECTED   // 已拒绝
+  EXECUTED   // 已执行
+  CANCELLED  // 已取消
+}
+
+// ============================================================================
+
+model Event {
+  id         String   @id @default(uuid())
+  type       String            // EventType: ActorAssigned, ActorTransferred, etc.
+  payload    Jsonb             // 不可变的 JSON 数据
+  metadata   Jsonb?
+  timestamp  DateTime @default(now())
+
+  // Relations
+  intentId   String
+  intent     Intent   @relation(fields: [intentId], references: [id])
+
+  actorId    String?
+  actor      Actor?   @relation(fields: [actorId], references: [id])
+
+  @@index([actorId, timestamp])
+  @@index([type, timestamp])
+  @@index([intentId])
+}
+
+model PolicyEvaluation {
+  id          String   @id @default(uuid())
+  policy      String            // Policy name
+  passed      Boolean
+  reason      String?
+  blocked     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  // Relations
+  intentId    String
+  intent      Intent   @relation(fields: [intentId], references: [id])
+
+  @@index([intentId])
+}
+
+// ============================================================================
+// Event Store Table (for Event Sourcing)
+// ============================================================================
+
+model EventStore {
+  id          String   @id @default(uuid())
+  aggregateId String            // 聚合根 ID (Actor, Position, etc.)
+  aggregateType String          // 聚合根类型
+  eventType   String
+  payload     Jsonb
+  metadata    Jsonb?
+  timestamp   DateTime @default(now())
+  version     Int      @default(1) // 事件版本，用于乐观锁
+
+  @@index([aggregateId, timestamp])
+  @@index([aggregateType])
+  @@index([eventType])
+}
+
+// ============================================================================
+// Snapshot Table (for Event Sourcing)
+// ============================================================================
+
+model Snapshot {
+  id           String   @id @default(uuid())
+  aggregateId  String
+  aggregateType String
+  state        Jsonb
+  version      Int
+  validUntil   DateTime?       // 快照有效期，过期需要重建
+  createdAt    DateTime @default(now())
+
+  @@unique([aggregateId, aggregateType])
+  @@index([aggregateId])
+}
