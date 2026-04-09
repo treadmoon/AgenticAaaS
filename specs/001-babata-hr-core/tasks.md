@@ -125,8 +125,8 @@
 ### 最终验证
 
 - [x] T055 ✅ 运行所有单元测试验证覆盖率 (604 tests pass, 23 test files)
-- [ ] T056 ⚠️ 运行集成测试验证 API 契约 (5 failed due to Fastify+Zod schema issue)
-- [ ] T057 ⚠️ 验证代码符合 ESLint 规则 (ESLint config missing)
+- [ ] T056 ⚠️ 运行集成测试验证 API 契约 (92/118 fail - integration tests need rework)
+- [x] T057 ✅ 验证代码符合 ESLint 规则 (ESLint config added, only CLI warnings)
 
 ---
 
