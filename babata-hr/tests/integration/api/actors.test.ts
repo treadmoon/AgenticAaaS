@@ -35,11 +35,15 @@ async function registerTestRoutes(app: FastifyInstance, actorService: ActorServi
   // GET /api/actors
   app.get('/api/actors', async (request: any, reply: any) => {
     const { page, limit, status } = request.query as {
-      page?: number;
-      limit?: number;
+      page?: string;
+      limit?: string;
       status?: string;
     };
-    const result = await actorService.list({ page, limit, status });
+    const result = await actorService.list({
+      page: page ? parseInt(page, 10) : undefined,
+      limit: limit ? parseInt(limit, 10) : undefined,
+      status: status as any
+    });
     return reply.send({
       data: result.actors,
       meta: {
@@ -292,8 +296,10 @@ describe('Actors API', () => {
         currentPosition: {
           id: '660e8400-e29b-41d4-a716-446655440000',
           title: 'Software Engineer',
-          nodeId: '770e8400-e29b-41d4-a716-446655440000',
-          nodeName: 'Engineering'
+          node: {
+            id: '770e8400-e29b-41d4-a716-446655440000',
+            name: 'Engineering'
+          }
         }
       };
 
