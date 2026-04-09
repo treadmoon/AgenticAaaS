@@ -150,9 +150,9 @@ export class CompPackageService {
 
     const validation = validateCompPackage({
       name: input.name ?? compPackage.name,
-      basePay,
-      bonusRatio,
-      allowance,
+      basePay: Number(basePay),
+      bonusRatio: Number(bonusRatio),
+      allowance: Number(allowance),
       gradeBand: input.gradeBand ?? compPackage.gradeBand
     });
 
@@ -162,7 +162,7 @@ export class CompPackageService {
       });
     }
 
-    const annualCost = calculateAnnualCost(basePay, bonusRatio, allowance);
+    const annualCost = calculateAnnualCost(Number(basePay), Number(bonusRatio), Number(allowance));
 
     const updated = await this.prisma.compPackage.update({
       where: { id },

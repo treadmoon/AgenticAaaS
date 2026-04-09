@@ -3,7 +3,6 @@
 // Constitution II: Prevents invalid position hierarchies
 
 import { PrismaClient } from '@prisma/client';
-import { CycleDetectedError, NotFoundError } from '../lib/errors.js';
 
 export interface PolicyContext {
   intentId?: string;
@@ -31,7 +30,7 @@ export class CycleDetectionPolicy {
   async evaluateReportsToChange(
     positionId: string,
     newReportsToId: string | null,
-    context?: PolicyContext
+    _context?: PolicyContext
   ): Promise<PolicyResult> {
     if (!newReportsToId) {
       return {
@@ -118,7 +117,7 @@ export class CycleDetectionPolicy {
       visited.add(currentId);
       path.push(currentId);
 
-      const position = await this.prisma.position.findUnique({
+      const position: { reportsToId: string | null } | null = await this.prisma.position.findUnique({
         where: { id: currentId },
         select: { reportsToId: true }
       });
@@ -201,7 +200,7 @@ export class CycleDetectionPolicy {
       visited.add(currentId);
       chain.push(currentId);
 
-      const position = await this.prisma.position.findUnique({
+      const position: { reportsToId: string | null } | null = await this.prisma.position.findUnique({
         where: { id: currentId },
         select: { reportsToId: true }
       });

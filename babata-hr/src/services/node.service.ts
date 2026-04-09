@@ -235,10 +235,10 @@ export class NodeService {
       .filter(p => p.compPackage)
       .map(p => ({
         nodeId,
-        annualCost: p.compPackage!.annualCost
+        annualCost: Number(p.compPackage!.annualCost)
       }));
 
-    return createBudgetBucket(node.id, node.name, node.budgetLimit, allocations);
+    return createBudgetBucket(node.id, node.name, Number(node.budgetLimit), allocations);
   }
 
   /**

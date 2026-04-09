@@ -2,10 +2,9 @@
 // Business logic for Intent entity and workflow management
 
 import { PrismaClient, Prisma } from '@prisma/client';
-import { IntentType, IntentStatus, CreateIntentInput as ValidationCreateIntentInput } from '../lib/validation.js';
-import { NotFoundError, ConflictError, ValidationError, IntentNotPendingError } from '../lib/errors.js';
+import { IntentType, IntentStatus } from '../lib/validation.js';
+import { NotFoundError, ValidationError, IntentNotPendingError } from '../lib/errors.js';
 import { EventStore } from '../lib/event-store.js';
-import { SnapshotStore } from '../lib/snapshot.js';
 
 export interface CreateIntentInput {
   type: IntentType;
@@ -13,8 +12,6 @@ export interface CreateIntentInput {
   positionId?: string | null;
   compPackageId?: string | null;
   reason?: string;
-  exitType?: 'voluntary' | 'involuntary' | 'retirement';
-  proxyId?: string | null;
   createdById: string;
 }
 
@@ -66,11 +63,9 @@ const INTENT_STATUS_TRANSITIONS: Record<IntentStatus, IntentStatus[]> = {
 
 export class IntentService {
   private eventStore: EventStore;
-  private snapshotStore: SnapshotStore;
 
   constructor(private prisma: PrismaClient) {
     this.eventStore = new EventStore(prisma);
-    this.snapshotStore = new SnapshotStore(prisma);
   }
 
   /**
@@ -115,8 +110,6 @@ export class IntentService {
         positionId: input.positionId ?? null,
         compPackageId: input.compPackageId ?? null,
         reason: input.reason ?? null,
-        exitType: input.exitType,
-        proxyId: input.proxyId ?? null,
         createdById: input.createdById,
         status: 'PENDING'
       }
@@ -348,7 +341,7 @@ export class IntentService {
         where: { id: intent.positionId },
         data: {
           status: 'OCCUPIED',
-          currentActorId: intent.actorId
+          currentActor: { connect: { id: intent.actorId } }
         }
       })
     ]);
@@ -405,11 +398,11 @@ export class IntentService {
       fromPositionId &&
         this.prisma.position.update({
           where: { id: fromPositionId },
-          data: { status: 'VACANT', currentActorId: null }
+          data: { status: 'VACANT', currentActor: { disconnect: true } }
         }),
       this.prisma.position.update({
         where: { id: intent.positionId },
-        data: { status: 'OCCUPIED', currentActorId: intent.actorId }
+        data: { status: 'OCCUPIED', currentActor: { connect: { id: intent.actorId } } }
       })
     ].filter(Boolean));
 
@@ -461,7 +454,7 @@ export class IntentService {
       actor.currentPositionId &&
         this.prisma.position.update({
           where: { id: actor.currentPositionId },
-          data: { status: 'VACANT', currentActorId: null }
+          data: { status: 'VACANT', currentActor: { disconnect: true } }
         })
     ].filter(Boolean));
 
@@ -472,7 +465,7 @@ export class IntentService {
       payload: {
         actorId: intent.actorId,
         actorName: actor.name,
-        exitType: intent.exitType ?? 'voluntary',
+        exitType: 'voluntary',
         terminatedAt: new Date().toISOString(),
         pendingApprovalsRedirected: pendingApprovals,
         permissionsRevoked: 0,

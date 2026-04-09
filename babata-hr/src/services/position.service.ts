@@ -11,7 +11,7 @@ import {
   canTransitionTo
 } from '../models/position.model.js';
 import { PositionStatus } from '../lib/validation.js';
-import { NotFoundError, ValidationError, ConflictError } from '../lib/errors.js';
+import { NotFoundError, ValidationError } from '../lib/errors.js';
 
 export class PositionService {
   constructor(private prisma: PrismaClient) {}
@@ -104,7 +104,10 @@ export class PositionService {
           }
         : undefined,
       reportsTo: position.reportsTo,
-      compPackage: position.compPackage,
+      compPackage: position.compPackage ? {
+        ...position.compPackage,
+        annualCost: Number(position.compPackage.annualCost)
+      } : null,
       currentActor: position.currentActor,
       proxy: position.proxy
     };
@@ -203,7 +206,12 @@ export class PositionService {
     while (currentId && !visited.has(currentId)) {
       visited.add(currentId);
 
-      const position = await this.prisma.position.findUnique({
+      const position: {
+        id: string;
+        title: string;
+        node: { id: string; name: string };
+        reportsToId: string | null;
+      } | null = await this.prisma.position.findUnique({
         where: { id: currentId },
         include: {
           node: {
@@ -300,7 +308,6 @@ export class PositionService {
       reportsToId: record.reportsToId,
       compPackageId: record.compPackageId,
       proxyId: record.proxyId,
-      currentActorId: record.currentActorId,
       createdAt: record.createdAt,
       updatedAt: record.updatedAt
     };

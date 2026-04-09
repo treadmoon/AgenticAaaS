@@ -11,7 +11,6 @@ export interface Position {
   reportsToId: string | null;
   compPackageId: string | null;
   proxyId: string | null;
-  currentActorId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

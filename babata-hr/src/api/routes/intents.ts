@@ -61,7 +61,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
       body: CreateIntentSchema
     }
   }, async (request: FastifyRequest<{ Body: { type: 'ASSIGN' | 'TRANSFER' | 'TERMINATE' | 'UPDATE_COMP'; actorId: string; positionId?: string | null; compPackageId?: string | null; reason?: string; exitType?: 'voluntary' | 'involuntary' | 'retirement'; proxyId?: string | null; createdById: string } }>, reply: FastifyReply) => {
-    const { type, actorId, positionId, compPackageId, reason, exitType, proxyId, createdById } = request.body;
+    const { type, actorId, positionId, compPackageId, reason, createdById } = request.body;
 
     const intent = await intentService.create({
       type,
@@ -69,8 +69,6 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
       positionId,
       compPackageId,
       reason,
-      exitType,
-      proxyId,
       createdById
     });
 

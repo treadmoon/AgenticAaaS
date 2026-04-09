@@ -259,7 +259,6 @@ program
             positionId: options.position,
             compPackageId: options.comp,
             reason: options.reason,
-            exitType: options.exitType as any,
             createdById: options.by
           });
           console.log('Intent created:', JSON.stringify(intent, null, 2));

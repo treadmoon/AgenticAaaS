@@ -24,9 +24,12 @@ model Actor {
   updatedAt  DateTime     @updatedAt
 
   // Relations
-  currentPositionId String?
+  currentPositionId String? @unique
   currentPosition   Position?  @relation("ActorCurrentPosition", fields: [currentPositionId], references: [id])
   positions         Position[] @relation("ActorPositions")
+
+  // Intents targeting this actor
+  intents           Intent[]   @relation("ActorIntents")
 
   // Events
   events            Event[]
@@ -162,7 +165,7 @@ model Intent {
 
   // Relations
   actorId     String
-  actor      Actor       @relation(fields: [actorId], references: [id])
+  actor      Actor       @relation("ActorIntents", fields: [actorId], references: [id])
 
   positionId  String?
   position    Position?   @relation(fields: [positionId], references: [id])
@@ -202,8 +205,8 @@ enum IntentStatus {
 model Event {
   id         String   @id @default(uuid())
   type       String            // EventType: ActorAssigned, ActorTransferred, etc.
-  payload    Jsonb             // 不可变的 JSON 数据
-  metadata   Jsonb?
+  payload    Json             // 不可变的 JSON 数据
+  metadata   Json?
   timestamp  DateTime @default(now())
 
   // Relations
@@ -242,8 +245,8 @@ model EventStore {
   aggregateId String            // 聚合根 ID (Actor, Position, etc.)
   aggregateType String          // 聚合根类型
   eventType   String
-  payload     Jsonb
-  metadata    Jsonb?
+  payload     Json
+  metadata    Json?
   timestamp   DateTime @default(now())
   version     Int      @default(1) // 事件版本，用于乐观锁
 
@@ -260,7 +263,7 @@ model Snapshot {
   id           String   @id @default(uuid())
   aggregateId  String
   aggregateType String
-  state        Jsonb
+  state        Json
   version      Int
   validUntil   DateTime?       // 快照有效期，过期需要重建
   createdAt    DateTime @default(now())

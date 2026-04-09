@@ -140,25 +140,25 @@ export class EventService {
         switch (event.eventType) {
           case 'ActorAssigned':
             return {
-              ...(state ?? {}),
+              ...(state ?? { id: actorId, name: '', email: '', status: '', positionId: null }),
               id: actorId,
               positionId: event.payload.positionId as string
             };
           case 'ActorTransferred':
             return {
-              ...(state ?? {}),
+              ...(state ?? { id: actorId, name: '', email: '', status: '', positionId: null }),
               id: actorId,
               positionId: event.payload.toPositionId as string
             };
           case 'ActorTerminated':
             return {
-              ...(state ?? {}),
+              ...(state ?? { id: actorId, name: '', email: '', status: '', positionId: null }),
               id: actorId,
               positionId: null,
               status: 'TERMINATED'
             };
           default:
-            return state ?? { id: actorId };
+            return state ?? { id: actorId, name: '', email: '', status: '', positionId: null };
         }
       }
     ) as Promise<{

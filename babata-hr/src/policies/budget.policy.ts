@@ -3,7 +3,7 @@
 // Constitution IV: Cost-Awareness
 
 import { PrismaClient } from '@prisma/client';
-import { BudgetExceededError, NotFoundError } from '../lib/errors.js';
+import { NotFoundError } from '../lib/errors.js';
 
 export interface PolicyContext {
   intentId?: string;
@@ -34,7 +34,7 @@ export class BudgetPolicy {
   async evaluateCompPackageLink(
     positionId: string,
     compPackageId: string,
-    context?: PolicyContext
+    _context?: PolicyContext
   ): Promise<PolicyResult> {
     const [position, compPackage] = await Promise.all([
       this.prisma.position.findUnique({
@@ -200,19 +200,16 @@ export class BudgetPolicy {
       return 0;
     }
 
-    const positionCosts = await this.prisma.position.aggregate({
+    const positionCosts = await this.prisma.compPackage.aggregate({
       where: {
-        nodeId,
-        compPackageId: { not: null }
-      },
-      _sum: {
-        compPackage: {
-          select: { annualCost: true }
+        positions: {
+          some: { nodeId }
         }
-      }
+      },
+      _sum: { annualCost: true }
     });
 
-    let totalCost = Number(positionCosts._sum.compPackage?.annualCost ?? 0);
+    let totalCost = Number(positionCosts._sum.annualCost ?? 0);
 
     for (const child of node.children) {
       totalCost += await this.calculateNodeAllocatedBudget(child.id);

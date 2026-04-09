@@ -3,7 +3,7 @@
 // Constitution II: Zero-Orphan Policy
 
 import { PrismaClient } from '@prisma/client';
-import { PolicyBlockedError, OrphanDetectedError, NotFoundError } from '../lib/errors.js';
+import { NotFoundError } from '../lib/errors.js';
 import { NodeType } from '../lib/validation.js';
 
 export interface PolicyContext {
@@ -36,7 +36,7 @@ export class ZeroOrphanPolicy {
    */
   async evaluateTermination(
     actorId: string,
-    context?: PolicyContext
+    _context?: PolicyContext
   ): Promise<PolicyResult> {
     const actor = await this.prisma.actor.findUnique({
       where: { id: actorId },
@@ -96,7 +96,7 @@ export class ZeroOrphanPolicy {
     nodeId: string,
     currentManagerId: string | null,
     newManagerId: string | null,
-    context?: PolicyContext
+    _context?: PolicyContext
   ): Promise<PolicyResult> {
     if (currentManagerId === newManagerId) {
       return {
@@ -192,7 +192,7 @@ export class ZeroOrphanPolicy {
    * Find all nodes that would become orphans if an actor is removed
    */
   private async checkForOrphanNodes(
-    actorId: string,
+    _actorId: string,
     managedNodeIds: string[]
   ): Promise<Array<{ id: string; name: string }>> {
     const orphanNodes: Array<{ id: string; name: string }> = [];

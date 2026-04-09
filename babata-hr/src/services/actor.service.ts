@@ -193,7 +193,7 @@ export class ActorService {
   async assignToPosition(actorId: string, positionId: string): Promise<Actor> {
     const [actor, position] = await Promise.all([
       this.prisma.actor.findUnique({ where: { id: actorId } }),
-      this.prisma.position.findUnique({ where: { id: positionId } })
+      this.prisma.position.findUnique({ where: { id: positionId }, include: { currentActor: true } })
     ]);
 
     if (!actor) {
@@ -207,7 +207,7 @@ export class ActorService {
     if (position.status === 'OCCUPIED') {
       throw new ConflictError('Position is already occupied', 'POSITION_OCCUPIED', {
         positionId,
-        occupiedBy: position.currentActorId
+        occupiedBy: position.currentActor
       });
     }
 
@@ -220,7 +220,7 @@ export class ActorService {
         where: { id: positionId },
         data: {
           status: 'OCCUPIED',
-          currentActorId: actorId
+          currentActor: { connect: { id: actorId } }
         }
       })
     ]);
@@ -254,7 +254,7 @@ export class ActorService {
         where: { id: actor.currentPositionId },
         data: {
           status: 'VACANT',
-          currentActorId: null
+          currentActor: { disconnect: true }
         }
       })
     ]);

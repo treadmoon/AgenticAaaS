@@ -57,8 +57,8 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
     schema: {
       body: CreateActorSchema
     }
-  }, async (request: FastifyRequest<{ Body: { name: string; email: string; skillTags?: string[]; status?: string } }>, reply: FastifyReply) => {
-    const actor = await actorService.create(request.body);
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
+    const actor = await actorService.create(request.body as any);
 
     return reply.status(201).send({ data: actor });
   });
@@ -68,9 +68,9 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
       params: ActorIdSchema,
       body: UpdateActorSchema
     }
-  }, async (request: FastifyRequest<{ Params: { actorId: string }; Body: { name?: string; email?: string; skillTags?: string[]; status?: string } }>, reply: FastifyReply) => {
-    const { actorId } = request.params;
-    const actor = await actorService.update(actorId, request.body);
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
+    const { actorId } = request.params as any;
+    const actor = await actorService.update(actorId, request.body as any);
 
     return reply.send({ data: actor });
   });
