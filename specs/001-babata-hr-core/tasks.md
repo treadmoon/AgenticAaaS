@@ -139,10 +139,10 @@
 
 ### E2E 测试
 
-- [ ] T060 [P] 配置 Playwright 测试框架 in tests/e2e/
-- [ ] T061 [P] [US1] 编写 Actor 入职流程 E2E 测试
-- [ ] T062 [P] [US1] 编写 Position 分配流程 E2E 测试
-- [ ] T063 [P] [US2] 编写 Intent 审批执行流程 E2E 测试
+- [x] T060 ✅ [P] 配置 Playwright 测试框架 in tests/e2e/
+- [x] T061 ✅ [P] [US1] 编写 Actor 入职流程 E2E 测试
+- [x] T062 ✅ [P] [US1] 编写 Position 分配流程 E2E 测试
+- [x] T063 ✅ [P] [US2] 编写 Intent 审批执行流程 E2E 测试
 
 ### Docker 部署
 
@@ -227,6 +227,6 @@ Phase 7 (DX & Operations) — 可独立进行
 ## 统计
 
 - **总任务数**: 72
-- **已完成**: 55 ✅
+- **已完成**: 59 ✅
 - **部分完成**: 1 ⚠️ (T055 覆盖率 51% < 80%)
-- **未完成**: 16 (T060-T072)
+- **未完成**: 12 (T064-T072)
