@@ -51,6 +51,21 @@ export class ActorService {
   }
 
   /**
+   * Get actor by email
+   */
+  async getByEmail(email: string): Promise<Actor | null> {
+    const actor = await this.prisma.actor.findUnique({
+      where: { email }
+    });
+
+    if (!actor) {
+      return null;
+    }
+
+    return this.mapToActor(actor);
+  }
+
+  /**
    * Get actor by ID with position details
    */
   async getByIdWithPosition(id: string): Promise<ActorWithPosition> {

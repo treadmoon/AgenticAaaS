@@ -5,12 +5,14 @@ import Fastify, { FastifyInstance } from 'fastify';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import scalar from '@scalar/fastify-api-reference';
+import fastifyJwt from '@fastify/jwt';
 import { PrismaClient } from '@prisma/client';
 import { actorsRouter } from './routes/actors.js';
 import { positionsRouter } from './routes/positions.js';
 import { nodesRouter } from './routes/nodes.js';
 import { intentsRouter } from './routes/intents.js';
 import { snapshotsRouter } from './routes/snapshots.js';
+import { authRouter } from './routes/auth.js';
 import { errorHandler } from './middleware/error.js';
 
 export interface AppContext {
@@ -27,6 +29,11 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   app.decorate('ctx', { prisma } as AppContext);
+
+  // JWT Authentication
+  await app.register(fastifyJwt, {
+    secret: process.env.JWT_SECRET ?? 'babata-hr-dev-secret'
+  });
 
   // Swagger OpenAPI documentation
   await app.register(swagger, {
@@ -71,6 +78,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     return { status: 'ok', timestamp: new Date().toISOString() };
   });
 
+  await app.register(authRouter, { prefix: '/api/auth' });
   await app.register(actorsRouter, { prefix: '/api/actors' });
   await app.register(positionsRouter, { prefix: '/api/positions' });
   await app.register(nodesRouter, { prefix: '/api/nodes' });
@@ -98,6 +106,23 @@ export async function startServer(): Promise<void> {
 declare module 'fastify' {
   interface FastifyInstance {
     ctx: AppContext;
+  }
+}
+
+declare module '@fastify/jwt' {
+  interface FastifyJWT {
+    payload: {
+      id: string;
+      email: string;
+      name: string;
+      role: string;
+    };
+    user: {
+      id: string;
+      email: string;
+      name: string;
+      role: string;
+    };
   }
 }
 
