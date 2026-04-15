@@ -146,8 +146,8 @@
 
 ### Docker 部署
 
-- [ ] T064 [P] 创建 docker-compose.yml (postgres + app)
-- [ ] T065 [P] 创建 Dockerfile
+- [x] T064 ✅ [P] 创建 docker-compose.yml (postgres + app)
+- [x] T065 ✅ [P] 创建 Dockerfile
 
 ### 认证
 
@@ -227,6 +227,6 @@ Phase 7 (DX & Operations) — 可独立进行
 ## 统计
 
 - **总任务数**: 72
-- **已完成**: 59 ✅
+- **已完成**: 61 ✅
 - **部分完成**: 1 ⚠️ (T055 覆盖率 51% < 80%)
-- **未完成**: 12 (T064-T072)
+- **未完成**: 10 (T066-T072)

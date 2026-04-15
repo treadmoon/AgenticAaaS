@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: babatahr-postgres
+    environment:
+      POSTGRES_USER: babatahr
+      POSTGRES_PASSWORD: babatahr_dev_password
+      POSTGRES_DB: babatahr
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U babatahr"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  postgres-events:
+    image: postgres:16-alpine
+    container_name: babatahr-postgres-events
+    environment:
+      POSTGRES_USER: babatahr
+      POSTGRES_PASSWORD: babatahr_dev_password
+      POSTGRES_DB: babatahr_events
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_events_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U babatahr"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: babatahr-app
+    environment:
+      DATABASE_URL: postgresql://babatahr:babatahr_dev_password@postgres:5432/babatahr
+      EVENT_STORE_URL: postgresql://babatahr:babatahr_dev_password@postgres-events:5432/babatahr_events
+      PORT: 3000
+      NODE_ENV: development
+      LOG_LEVEL: info
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      postgres-events:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src:ro
+    command: pnpm dev
+
+volumes:
+  postgres_data:
+  postgres_events_data:
