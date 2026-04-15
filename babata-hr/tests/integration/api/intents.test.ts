@@ -145,8 +145,7 @@ describe('Intents API', () => {
         where: {},
         skip: 10,
         take: 10,
-        orderBy: { createdAt: 'desc' },
-        include: expect.any(Object)
+        orderBy: { createdAt: 'desc' }
       });
     });
   });
@@ -160,9 +159,10 @@ describe('Intents API', () => {
       const intent = createMockIntent();
       const intentWithDetails = {
         ...intent,
-        actor: { id: intent.actorId, name: 'John Doe' },
-        position: { id: intent.positionId, title: 'Software Engineer' },
-        createdBy: { id: intent.createdById, name: 'John Doe' }
+        actor: { id: intent.actorId, name: 'John Doe', email: 'john@example.com' },
+        position: null,
+        createdBy: { id: intent.createdById, name: 'John Doe' },
+        evaluations: []
       };
 
       mockPrisma.intent.findUnique.mockResolvedValue(intentWithDetails as any);
@@ -389,7 +389,7 @@ describe('Intents API', () => {
 
   describe('POST /api/intents/:intentId/approve', () => {
     it('should approve a pending intent', async () => {
-      const intent = createMockIntent({ status: 'APPROVED' });
+      const intent = createMockIntent(); // default status: PENDING
 
       mockPrisma.intent.findUnique.mockResolvedValue(intent as any);
       mockPrisma.intent.update.mockResolvedValue({ ...intent, status: 'APPROVED' } as any);
@@ -422,7 +422,7 @@ describe('Intents API', () => {
 
   describe('POST /api/intents/:intentId/reject', () => {
     it('should reject a pending intent', async () => {
-      const intent = createMockIntent({ status: 'REJECTED' });
+      const intent = createMockIntent(); // default status: PENDING
 
       mockPrisma.intent.findUnique.mockResolvedValue(intent as any);
       mockPrisma.intent.update.mockResolvedValue({ ...intent, status: 'REJECTED' } as any);
@@ -455,7 +455,7 @@ describe('Intents API', () => {
 
   describe('POST /api/intents/:intentId/cancel', () => {
     it('should cancel a pending intent', async () => {
-      const intent = createMockIntent({ status: 'CANCELLED' });
+      const intent = createMockIntent(); // default status: PENDING
 
       mockPrisma.intent.findUnique.mockResolvedValue(intent as any);
       mockPrisma.intent.update.mockResolvedValue({ ...intent, status: 'CANCELLED' } as any);
@@ -488,11 +488,26 @@ describe('Intents API', () => {
 
   describe('POST /api/intents/:intentId/execute', () => {
     it('should execute an approved intent', async () => {
-      const intent = createMockIntent({ status: 'EXECUTED' });
+      const actor = createMockActor({ status: 'ACTIVE', currentPositionId: null });
+      const intent = createMockIntent({ type: 'TERMINATE', actorId: actor.id, status: 'APPROVED' });
+      const intentWithDetails = {
+        ...intent,
+        actor: { id: actor.id, name: actor.name, email: actor.email },
+        position: null,
+        createdBy: { id: actor.id, name: actor.name },
+        evaluations: []
+      };
 
-      mockPrisma.intent.findUnique.mockResolvedValue(intent as any);
+      mockPrisma.intent.findUnique.mockResolvedValue(intentWithDetails as any);
       mockPrisma.intent.update.mockResolvedValue({ ...intent, status: 'EXECUTED' } as any);
-      mockPrisma.event.create.mockResolvedValue({} as any);
+      mockPrisma.intent.count.mockResolvedValue(0);
+      mockPrisma.actor.findUnique.mockResolvedValue({ ...actor, currentPosition: null } as any);
+      mockPrisma.actor.update.mockResolvedValue(actor as any);
+      mockPrisma.eventStore.findFirst.mockResolvedValue(null);
+      mockPrisma.eventStore.create.mockResolvedValue({
+        id: 'evt1', aggregateId: actor.id, aggregateType: 'Actor',
+        eventType: 'ActorTerminated', payload: {}, metadata: null, version: 1, timestamp: new Date()
+      } as any);
 
       const response = await app.inject({
         method: 'POST',
@@ -522,7 +537,7 @@ describe('Intents API', () => {
 
   describe('PATCH /api/intents/:intentId/status', () => {
     it('should update intent status', async () => {
-      const intent = createMockIntent({ status: 'CANCELLED' });
+      const intent = createMockIntent(); // default status: PENDING
 
       mockPrisma.intent.findUnique.mockResolvedValue(intent as any);
       mockPrisma.intent.update.mockResolvedValue({ ...intent, status: 'CANCELLED' } as any);

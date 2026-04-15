@@ -185,23 +185,32 @@ describe('Positions API', () => {
 
   describe('GET /api/positions/:positionId/chain', () => {
     it('should return reports chain', async () => {
-      const chain = [
-        { id: '660e8400-e29b-41d4-a716-446655440000', title: 'Software Engineer', status: 'VACANT', actor: null },
-        { id: '660e8400-e29b-41d4-a716-446655440001', title: 'Engineering Manager', status: 'OCCUPIED', actor: { id: '550e8400-e29b-41d4-a716-446655440000', name: 'John Manager' } }
-      ];
-
       // Mock the recursive query for reports chain
-      mockPrisma.position.findUnique.mockResolvedValue({
-        id: '660e8400-e29b-41d4-a716-446655440000',
-        title: 'Software Engineer',
-        status: 'VACANT',
-        reportsTo: {
+      // First call: initial position check
+      // Second call: first iteration (initial position with node)
+      // Third call: second iteration (parent position with node)
+      mockPrisma.position.findUnique
+        .mockResolvedValueOnce({
+          id: '660e8400-e29b-41d4-a716-446655440000',
+          title: 'Software Engineer',
+          status: 'VACANT',
+          reportsToId: '660e8400-e29b-41d4-a716-446655440001',
+          node: { id: 'node-1', name: 'Engineering' }
+        } as any)
+        .mockResolvedValueOnce({
+          id: '660e8400-e29b-41d4-a716-446655440000',
+          title: 'Software Engineer',
+          status: 'VACANT',
+          reportsToId: '660e8400-e29b-41d4-a716-446655440001',
+          node: { id: 'node-1', name: 'Engineering' }
+        } as any)
+        .mockResolvedValueOnce({
           id: '660e8400-e29b-41d4-a716-446655440001',
           title: 'Engineering Manager',
           status: 'OCCUPIED',
-          actor: { id: '550e8400-e29b-41d4-a716-446655440000', name: 'John Manager' }
-        }
-      } as any);
+          reportsToId: null,
+          node: { id: 'node-1', name: 'Engineering' }
+        } as any);
 
       const response = await app.inject({
         method: 'GET',

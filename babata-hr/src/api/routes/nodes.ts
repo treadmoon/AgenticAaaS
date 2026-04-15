@@ -3,11 +3,14 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { NodeService } from '../../services/node.service.js';
-import {
-  CreateNodeSchema,
-  UpdateNodeSchema,
-  NodeIdSchema
-} from '../../lib/validation.js';
+
+const nodeIdParams = {
+  type: 'object' as const,
+  required: ['nodeId'] as string[],
+  properties: {
+    nodeId: { type: 'string', format: 'uuid' }
+  }
+};
 
 export async function nodesRouter(app: FastifyInstance): Promise<void> {
   const nodeService = new NodeService(app.ctx.prisma);
@@ -45,9 +48,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:nodeId', {
-    schema: {
-      params: NodeIdSchema
-    }
+    schema: { params: nodeIdParams }
   }, async (request: FastifyRequest<{ Params: { nodeId: string } }>, reply: FastifyReply) => {
     const { nodeId } = request.params;
     const node = await nodeService.getByIdWithRelations(nodeId);
@@ -56,9 +57,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:nodeId/children', {
-    schema: {
-      params: NodeIdSchema
-    }
+    schema: { params: nodeIdParams }
   }, async (request: FastifyRequest<{ Params: { nodeId: string } }>, reply: FastifyReply) => {
     const { nodeId } = request.params;
     const children = await nodeService.getChildren(nodeId);
@@ -67,9 +66,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:nodeId/budget', {
-    schema: {
-      params: NodeIdSchema
-    }
+    schema: { params: nodeIdParams }
   }, async (request: FastifyRequest<{ Params: { nodeId: string } }>, reply: FastifyReply) => {
     const { nodeId } = request.params;
     const budget = await nodeService.getBudgetBucket(nodeId);
@@ -78,9 +75,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:nodeId/hc', {
-    schema: {
-      params: NodeIdSchema
-    }
+    schema: { params: nodeIdParams }
   }, async (request: FastifyRequest<{ Params: { nodeId: string } }>, reply: FastifyReply) => {
     const { nodeId } = request.params;
     const hc = await nodeService.getHCBucket(nodeId);
@@ -90,7 +85,18 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/', {
     schema: {
-      body: CreateNodeSchema
+      body: {
+        type: 'object',
+        required: ['name', 'type', 'budgetLimit', 'hcQuota'],
+        properties: {
+          name: { type: 'string', minLength: 1, maxLength: 255 },
+          type: { type: 'string', enum: ['COMPANY', 'DIVISION', 'DEPARTMENT', 'TEAM'] },
+          parentId: { type: 'string', format: 'uuid', nullable: true },
+          budgetLimit: { type: 'number', minimum: 0 },
+          hcQuota: { type: 'number', minimum: 0, multipleOf: 1 },
+          managerId: { type: 'string', format: 'uuid', nullable: true }
+        }
+      }
     }
   }, async (request: FastifyRequest<{ Body: { name: string; type: 'COMPANY' | 'DIVISION' | 'DEPARTMENT' | 'TEAM'; budgetLimit: number; hcQuota: number; parentId?: string | null; managerId?: string | null } }>, reply: FastifyReply) => {
     const node = await nodeService.create(request.body);
@@ -100,8 +106,16 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:nodeId', {
     schema: {
-      params: NodeIdSchema,
-      body: UpdateNodeSchema
+      params: nodeIdParams,
+      body: {
+        type: 'object',
+        properties: {
+          name: { type: 'string', minLength: 1, maxLength: 255 },
+          budgetLimit: { type: 'number', minimum: 0 },
+          hcQuota: { type: 'number', minimum: 0, multipleOf: 1 },
+          managerId: { type: 'string', format: 'uuid', nullable: true }
+        }
+      }
     }
   }, async (request: FastifyRequest<{ Params: { nodeId: string }; Body: { name?: string; budgetLimit?: number; hcQuota?: number; managerId?: string | null } }>, reply: FastifyReply) => {
     const { nodeId } = request.params;

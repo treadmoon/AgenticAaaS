@@ -398,6 +398,7 @@ describe('NodeService', () => {
 
   describe('getChildren', () => {
     it('should return children of a node', async () => {
+      mockPrisma.node.findUnique.mockResolvedValue(mockDivisionNode);
       mockPrisma.node.findMany.mockResolvedValue([mockDepartmentNode]);
 
       const result = await nodeService.getChildren('node-division-001');
@@ -410,6 +411,7 @@ describe('NodeService', () => {
     });
 
     it('should return empty array when no children', async () => {
+      mockPrisma.node.findUnique.mockResolvedValue(mockTeamNode);
       mockPrisma.node.findMany.mockResolvedValue([]);
 
       const result = await nodeService.getChildren('node-team-001');
@@ -758,10 +760,12 @@ describe('NodeService', () => {
     });
 
     it('should correctly map Prisma Decimal to number for budgetLimit', async () => {
-      // Simulate Prisma returning Decimal object (Prisma Decimal has toFixed method)
+      // Simulate Prisma returning Decimal object (Prisma Decimal is a decimal.js instance)
+      // decimal.js instances have valueOf() that returns the primitive number
       const nodeWithDecimal = {
         ...mockDepartmentNode,
         budgetLimit: {
+          valueOf: () => 2000000,
           toNumber: () => 2000000,
           toFixed: () => '2000000.00'
         }

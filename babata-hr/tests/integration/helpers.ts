@@ -16,6 +16,8 @@ export interface MockPrisma {
   compPackage: any;
   snapshot: any;
   event: any;
+  eventStore: any;
+  policyEvaluation: any;
 }
 
 export function createMockPrisma(): MockPrisma {
@@ -35,6 +37,7 @@ export function createMockPrisma(): MockPrisma {
       update: vi.fn(),
       delete: vi.fn(),
       findFirst: vi.fn(),
+      count: vi.fn(),
     },
     node: {
       findUnique: vi.fn(),
@@ -42,6 +45,7 @@ export function createMockPrisma(): MockPrisma {
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
+      count: vi.fn(),
     },
     intent: {
       findUnique: vi.fn(),
@@ -49,6 +53,7 @@ export function createMockPrisma(): MockPrisma {
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
+      count: vi.fn(),
     },
     compPackage: {
       findUnique: vi.fn(),
@@ -68,7 +73,17 @@ export function createMockPrisma(): MockPrisma {
     },
     event: {
       findMany: vi.fn(),
+      findFirst: vi.fn(),
       create: vi.fn(),
+    },
+    eventStore: {
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      create: vi.fn(),
+    },
+    policyEvaluation: {
+      create: vi.fn(),
+      findMany: vi.fn(),
     },
   };
 }

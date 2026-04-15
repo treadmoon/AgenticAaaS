@@ -40,7 +40,6 @@ const mockPosition = {
   reportsToId: null as string | null,
   proxyId: null as string | null,
   compPackageId: null as string | null,
-  currentActorId: null as string | null,
   status: 'VACANT' as PositionStatus,
   createdAt: new Date('2024-01-01'),
   updatedAt: new Date('2024-01-01')
@@ -50,7 +49,6 @@ const mockPositionOccupied = {
   ...mockPosition,
   id: '550e8400-e29b-41d4-a716-446655440001',
   status: 'OCCUPIED' as PositionStatus,
-  currentActorId: '660e8400-e29b-41d4-a716-446655440000'
 };
 
 const mockParentPosition = {
@@ -119,7 +117,6 @@ describe('PositionService', () => {
         reportsToId: null,
         proxyId: null,
         compPackageId: null,
-        currentActorId: null,
         status: 'VACANT',
         createdAt: mockPosition.createdAt,
         updatedAt: mockPosition.updatedAt
@@ -247,7 +244,6 @@ describe('PositionService', () => {
         reportsToId: null,
         proxyId: null,
         compPackageId: null,
-        currentActorId: null,
         status: 'VACANT',
         createdAt: mockPosition.createdAt,
         updatedAt: mockPosition.updatedAt
@@ -344,7 +340,6 @@ describe('PositionService', () => {
           reportsToId: p.reportsToId,
           proxyId: p.proxyId,
           compPackageId: p.compPackageId,
-          currentActorId: p.currentActorId,
           status: p.status,
           createdAt: p.createdAt,
           updatedAt: p.updatedAt
@@ -551,7 +546,6 @@ describe('PositionService', () => {
         reportsToId: null,
         proxyId: null,
         compPackageId: null,
-        currentActorId: null,
         status: 'VACANT',
         createdAt: mockPosition.createdAt,
         updatedAt: mockPosition.updatedAt
@@ -593,10 +587,12 @@ describe('PositionService', () => {
         node: { id: mockNode.id, name: mockNode.name }
       };
 
+      // First call is initial check, then child, then parent, then null (break)
       mockPrisma.position.findUnique
-        .mockResolvedValueOnce(childWithNode)
-        .mockResolvedValueOnce(parentWithNode)
-        .mockResolvedValueOnce(null);
+        .mockResolvedValueOnce(childWithNode) // initial check
+        .mockResolvedValueOnce(childWithNode) // first iteration
+        .mockResolvedValueOnce(parentWithNode) // second iteration
+        .mockResolvedValueOnce(null); // third iteration - break
 
       const result = await positionService.getReportsChain(mockChildPosition.id);
 
@@ -630,9 +626,11 @@ describe('PositionService', () => {
         node: { id: mockNode.id, name: mockNode.name }
       };
 
+      // First call is initial position check, then pos1 and pos2
       mockPrisma.position.findUnique
-        .mockResolvedValueOnce(pos1WithNode)
-        .mockResolvedValueOnce(pos2WithNode);
+        .mockResolvedValueOnce(pos1WithNode) // initial check
+        .mockResolvedValueOnce(pos1WithNode) // first iteration
+        .mockResolvedValueOnce(pos2WithNode); // second iteration
 
       const result = await positionService.getReportsChain('pos1');
 
@@ -640,12 +638,13 @@ describe('PositionService', () => {
       expect(result).toHaveLength(2);
     });
 
-    it('should return empty chain when position does not exist', async () => {
+    it('should throw NotFoundError when position does not exist', async () => {
+      // Initial position check returns null
       mockPrisma.position.findUnique.mockResolvedValue(null);
 
-      const result = await positionService.getReportsChain('non-existent-id');
-
-      expect(result).toHaveLength(0);
+      await expect(
+        positionService.getReportsChain('non-existent-id')
+      ).rejects.toThrow(NotFoundError);
     });
   });
 
@@ -769,7 +768,6 @@ describe('PositionService', () => {
       expect(result.reportsToId).toBe(mockParentPosition.id);
       expect(result.proxyId).toBe('990e8400-e29b-41d4-a716-446655440000');
       expect(result.compPackageId).toBe(mockCompPackage.id);
-      expect(result.currentActorId).toBe('660e8400-e29b-41d4-a716-446655440000');
     });
 
     it('should handle list with page 0 (uses 0 as skip value)', async () => {

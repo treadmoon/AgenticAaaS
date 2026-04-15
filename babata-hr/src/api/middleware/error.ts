@@ -21,12 +21,35 @@ export async function errorHandler(
     });
   }
 
-  if (error.name === 'ValidationError' && 'validation' in error) {
+  // Fastify validation errors (FastifyError with validation array)
+  if (error && typeof error === 'object' && 'validation' in error && (error as FastifyError).validation) {
+    return reply.status(400).send({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Request validation failed',
+        details: error.validation
+      }
+    });
+  }
+
+  // Zod-like ValidationError
+  if (error && typeof error === 'object' && error.name === 'ValidationError' && 'validation' in error) {
     return reply.status(400).send({
       error: {
         code: 'VALIDATION_ERROR',
         message: 'Request validation failed',
         details: (error as FastifyError & { validation?: unknown }).validation
+      }
+    });
+  }
+
+  // Fastify schema validation error
+  if (error && typeof error === 'object' && ((error as FastifyError).statusCode === 400 || (error as FastifyError).statusCode === 422)) {
+    return reply.status(400).send({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: error.message || 'Request validation failed',
+        details: 'validation' in error ? error.validation : undefined
       }
     });
   }

@@ -54,7 +54,7 @@ export async function snapshotsRouter(app: FastifyInstance): Promise<void> {
       to: to ? new Date(to) : undefined
     });
 
-    return reply.send({ data: history });
+    return reply.send({ data: { actorId, events: history } });
   });
 
   app.get('/position/:positionId', {
@@ -83,7 +83,7 @@ export async function snapshotsRouter(app: FastifyInstance): Promise<void> {
       to: to ? new Date(to) : undefined
     });
 
-    return reply.send({ data: history });
+    return reply.send({ data: { positionId, events: history } });
   });
 
   app.get('/:aggregateType/:aggregateId', {

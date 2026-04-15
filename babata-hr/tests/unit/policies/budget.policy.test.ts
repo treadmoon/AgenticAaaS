@@ -11,10 +11,10 @@ function createMockPrisma() {
   return {
     position: {
       findUnique: vi.fn(),
-      aggregate: vi.fn(),
     },
     compPackage: {
       findUnique: vi.fn(),
+      aggregate: vi.fn(),
     },
     node: {
       findUnique: vi.fn(),
@@ -102,8 +102,8 @@ describe('BudgetPolicy', () => {
       });
       mockPrisma.compPackage.findUnique.mockResolvedValue(mockPkg);
       mockPrisma.node.findUnique.mockResolvedValue(mockNd);
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 20000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 20000 },
       });
 
       const result = await policy.evaluateCompPackageLink('position-1', 'comp-1');
@@ -137,8 +137,8 @@ describe('BudgetPolicy', () => {
         return Promise.resolve(null);
       });
       mockPrisma.node.findUnique.mockResolvedValue(mockNd);
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 90000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 90000 },
       });
 
       const result = await policy.evaluateCompPackageLink('position-1', 'comp-2');
@@ -200,8 +200,8 @@ describe('BudgetPolicy', () => {
       });
       mockPrisma.compPackage.findUnique.mockResolvedValue(mockPkg);
       mockPrisma.node.findUnique.mockResolvedValue(mockNd);
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: null },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: null },
       });
 
       const result = await policy.evaluateCompPackageLink('position-1', 'comp-1');
@@ -231,8 +231,8 @@ describe('BudgetPolicy', () => {
         return Promise.resolve(null);
       });
       mockPrisma.node.findUnique.mockResolvedValue(mockNd);
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 80000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 80000 },
       });
 
       const result = await policy.evaluateCompPackageLink('position-1', 'comp-2');
@@ -252,8 +252,8 @@ describe('BudgetPolicy', () => {
       });
       mockPrisma.compPackage.findUnique.mockResolvedValue(mockPkg);
       mockPrisma.node.findUnique.mockResolvedValue(zeroBudgetNode);
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 0 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 0 },
       });
 
       const result = await policy.evaluateCompPackageLink('position-1', 'comp-1');
@@ -274,8 +274,8 @@ describe('BudgetPolicy', () => {
       });
       mockPrisma.compPackage.findUnique.mockResolvedValue(mockPkg);
       mockPrisma.node.findUnique.mockResolvedValue(mockNd);
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 20000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 20000 },
       });
 
       const context = { intentId: 'intent-1', actorId: 'actor-1' };
@@ -331,8 +331,8 @@ describe('BudgetPolicy', () => {
       });
       mockPrisma.compPackage.findUnique.mockResolvedValue(mockPkg);
       mockPrisma.node.findUnique.mockResolvedValue(mockNd);
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 20000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 20000 },
       });
 
       const result = await policy.evaluateCompensationUpdate('actor-1', 'comp-1');
@@ -362,8 +362,8 @@ describe('BudgetPolicy', () => {
   describe('getBudgetUtilization', () => {
     it('should return correct utilization metrics', async () => {
       mockPrisma.node.findUnique.mockResolvedValue(createMockNode());
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 60000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 60000 },
       });
 
       const result = await policy.getBudgetUtilization('node-1');
@@ -389,8 +389,8 @@ describe('BudgetPolicy', () => {
         budgetLimit: 0,
         children: [],
       });
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: null },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: null },
       });
 
       const result = await policy.getBudgetUtilization('node-1');
@@ -401,8 +401,8 @@ describe('BudgetPolicy', () => {
 
     it('should handle null compPackage costs', async () => {
       mockPrisma.node.findUnique.mockResolvedValue(createMockNode());
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: null },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: null },
       });
 
       const result = await policy.getBudgetUtilization('node-1');
@@ -414,8 +414,8 @@ describe('BudgetPolicy', () => {
 
     it('should round allocated budget to 2 decimal places', async () => {
       mockPrisma.node.findUnique.mockResolvedValue(createMockNode());
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 33333.333 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 33333.333 },
       });
 
       const result = await policy.getBudgetUtilization('node-1');
@@ -425,8 +425,8 @@ describe('BudgetPolicy', () => {
 
     it('should calculate remaining budget correctly with decimals', async () => {
       mockPrisma.node.findUnique.mockResolvedValue(createMockNode());
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 66666.666 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 66666.666 },
       });
 
       const result = await policy.getBudgetUtilization('node-1');
@@ -442,8 +442,8 @@ describe('BudgetPolicy', () => {
   describe('hasSufficientBudget', () => {
     it('should return true when remaining budget is sufficient', async () => {
       mockPrisma.node.findUnique.mockResolvedValue(createMockNode());
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 30000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 30000 },
       });
 
       const result = await policy.hasSufficientBudget('node-1', 20000);
@@ -453,8 +453,8 @@ describe('BudgetPolicy', () => {
 
     it('should return false when remaining budget is insufficient', async () => {
       mockPrisma.node.findUnique.mockResolvedValue(createMockNode());
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 90000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 90000 },
       });
 
       const result = await policy.hasSufficientBudget('node-1', 20000);
@@ -464,8 +464,8 @@ describe('BudgetPolicy', () => {
 
     it('should return true when remaining budget equals additional cost', async () => {
       mockPrisma.node.findUnique.mockResolvedValue(createMockNode());
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 50000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 50000 },
       });
 
       const result = await policy.hasSufficientBudget('node-1', 50000);
@@ -475,8 +475,8 @@ describe('BudgetPolicy', () => {
 
     it('should return true when additional cost is zero', async () => {
       mockPrisma.node.findUnique.mockResolvedValue(createMockNode());
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 100000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 100000 },
       });
 
       const result = await policy.hasSufficientBudget('node-1', 0);
@@ -504,8 +504,8 @@ describe('BudgetPolicy', () => {
         name: 'Parent',
         children: [],
       });
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: { annualCost: 50000 } },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: 50000 },
       });
 
       const result = await (policy as any).calculateNodeAllocatedBudget('node-1');
@@ -519,8 +519,8 @@ describe('BudgetPolicy', () => {
         name: 'Empty Node',
         children: [],
       });
-      mockPrisma.position.aggregate.mockResolvedValue({
-        _sum: { compPackage: null },
+      mockPrisma.compPackage.aggregate.mockResolvedValue({
+        _sum: { annualCost: null },
       });
 
       const result = await (policy as any).calculateNodeAllocatedBudget('node-1');
@@ -538,11 +538,11 @@ describe('BudgetPolicy', () => {
         return { id: 'child-1', name: 'Child', children: [] };
       });
 
-      mockPrisma.position.aggregate.mockImplementation(async (args: any) => {
-        if (args.where.nodeId === 'parent-1') {
-          return { _sum: { compPackage: { annualCost: 30000 } } };
+      mockPrisma.compPackage.aggregate.mockImplementation(async (args: any) => {
+        if (args.where.positions.some.nodeId === 'parent-1') {
+          return { _sum: { annualCost: 30000 } };
         }
-        return { _sum: { compPackage: { annualCost: 20000 } } };
+        return { _sum: { annualCost: 20000 } };
       });
 
       const result = await (policy as any).calculateNodeAllocatedBudget('parent-1');

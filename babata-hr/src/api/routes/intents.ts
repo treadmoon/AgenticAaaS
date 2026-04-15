@@ -6,17 +6,17 @@ import { IntentService } from '../../services/intent.service.js';
 import { ZeroOrphanPolicy } from '../../policies/zero-orphan.policy.js';
 import { BudgetPolicy } from '../../policies/budget.policy.js';
 import { CycleDetectionPolicy } from '../../policies/cycle-detection.policy.js';
-import {
-  CreateIntentSchema,
-  IntentIdSchema,
-  UpdateIntentStatusSchema
-} from '../../lib/validation.js';
+
+const intentIdParams = {
+  type: 'object' as const,
+  required: ['intentId'] as string[],
+  properties: {
+    intentId: { type: 'string', format: 'uuid' }
+  }
+};
 
 export async function intentsRouter(app: FastifyInstance): Promise<void> {
   const intentService = new IntentService(app.ctx.prisma);
-  const zeroOrphanPolicy = new ZeroOrphanPolicy(app.ctx.prisma);
-  const budgetPolicy = new BudgetPolicy(app.ctx.prisma);
-  const cycleDetectionPolicy = new CycleDetectionPolicy(app.ctx.prisma);
 
   app.get('/', {
     schema: {
@@ -46,9 +46,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:intentId', {
-    schema: {
-      params: IntentIdSchema
-    }
+    schema: { params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
     const intent = await intentService.getByIdWithDetails(intentId);
@@ -58,7 +56,20 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/', {
     schema: {
-      body: CreateIntentSchema
+      body: {
+        type: 'object',
+        required: ['type', 'actorId', 'createdById'],
+        properties: {
+          type: { type: 'string', enum: ['ASSIGN', 'TRANSFER', 'TERMINATE', 'UPDATE_COMP'] },
+          actorId: { type: 'string', format: 'uuid' },
+          positionId: { type: 'string', format: 'uuid', nullable: true },
+          compPackageId: { type: 'string', format: 'uuid', nullable: true },
+          reason: { type: 'string', maxLength: 500 },
+          exitType: { type: 'string', enum: ['voluntary', 'involuntary', 'retirement'] },
+          proxyId: { type: 'string', format: 'uuid', nullable: true },
+          createdById: { type: 'string', format: 'uuid' }
+        }
+      }
     }
   }, async (request: FastifyRequest<{ Body: { type: 'ASSIGN' | 'TRANSFER' | 'TERMINATE' | 'UPDATE_COMP'; actorId: string; positionId?: string | null; compPackageId?: string | null; reason?: string; exitType?: 'voluntary' | 'involuntary' | 'retirement'; proxyId?: string | null; createdById: string } }>, reply: FastifyReply) => {
     const { type, actorId, positionId, compPackageId, reason, createdById } = request.body;
@@ -75,6 +86,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
     const policyResults = [];
 
     if (type === 'TERMINATE') {
+      const zeroOrphanPolicy = (app as any).zeroOrphanPolicy ?? new ZeroOrphanPolicy(app.ctx.prisma);
       const orphanResult = await zeroOrphanPolicy.evaluateTermination(actorId, { intentId: intent.id });
       await intentService.recordPolicyEvaluation(intent.id, orphanResult);
       policyResults.push(orphanResult);
@@ -95,6 +107,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
     }
 
     if ((type === 'ASSIGN' || type === 'UPDATE_COMP') && compPackageId && positionId) {
+      const budgetPolicy = (app as any).budgetPolicy ?? new BudgetPolicy(app.ctx.prisma);
       const budgetResult = await budgetPolicy.evaluateCompPackageLink(positionId, compPackageId, { intentId: intent.id });
       await intentService.recordPolicyEvaluation(intent.id, budgetResult);
       policyResults.push(budgetResult);
@@ -115,6 +128,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
     }
 
     if (type === 'TRANSFER' && positionId) {
+      const cycleDetectionPolicy = (app as any).cycleDetectionPolicy ?? new CycleDetectionPolicy(app.ctx.prisma);
       const cycleResult = await cycleDetectionPolicy.evaluateReportsToChange(positionId, positionId, { intentId: intent.id });
       await intentService.recordPolicyEvaluation(intent.id, cycleResult);
       policyResults.push(cycleResult);
@@ -141,9 +155,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/:intentId/approve', {
-    schema: {
-      params: IntentIdSchema
-    }
+    schema: { params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
     const intent = await intentService.approve(intentId);
@@ -152,9 +164,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/:intentId/reject', {
-    schema: {
-      params: IntentIdSchema
-    }
+    schema: { params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
     const intent = await intentService.reject(intentId);
@@ -163,9 +173,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/:intentId/cancel', {
-    schema: {
-      params: IntentIdSchema
-    }
+    schema: { params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
     const intent = await intentService.cancel(intentId);
@@ -174,9 +182,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/:intentId/execute', {
-    schema: {
-      params: IntentIdSchema
-    }
+    schema: { params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
 
@@ -199,8 +205,14 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:intentId/status', {
     schema: {
-      params: IntentIdSchema,
-      body: UpdateIntentStatusSchema
+      params: intentIdParams,
+      body: {
+        type: 'object',
+        required: ['status'],
+        properties: {
+          status: { type: 'string', enum: ['APPROVED', 'REJECTED', 'CANCELLED'] }
+        }
+      }
     }
   }, async (request: FastifyRequest<{ Params: { intentId: string }; Body: { status: 'APPROVED' | 'REJECTED' | 'CANCELLED' } }>, reply: FastifyReply) => {
     const { intentId } = request.params;

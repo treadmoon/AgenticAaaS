@@ -46,8 +46,8 @@ describe('Snapshots API', () => {
       });
 
       mockPrisma.actor.findUnique.mockResolvedValue(actor as any);
-      mockPrisma.snapshot.findUnique.mockResolvedValue(snapshot as any);
-      mockPrisma.event.findMany.mockResolvedValue([]);
+      mockPrisma.snapshot.findFirst.mockResolvedValue(snapshot as any);
+      mockPrisma.eventStore.findMany.mockResolvedValue([]);
 
       const asOf = '2024-06-01T00:00:00Z';
       const response = await app.inject({
@@ -77,7 +77,8 @@ describe('Snapshots API', () => {
         }
       ];
 
-      mockPrisma.event.findMany.mockResolvedValue(events as any);
+      mockPrisma.actor.findUnique.mockResolvedValue(actor as any);
+      mockPrisma.eventStore.findMany.mockResolvedValue(events as any);
 
       const response = await app.inject({
         method: 'GET',
@@ -93,7 +94,8 @@ describe('Snapshots API', () => {
     it('should filter actor history by date range', async () => {
       const actor = createMockActor();
 
-      mockPrisma.event.findMany.mockResolvedValue([]);
+      mockPrisma.actor.findUnique.mockResolvedValue(actor as any);
+      mockPrisma.eventStore.findMany.mockResolvedValue([]);
 
       const response = await app.inject({
         method: 'GET',
@@ -101,15 +103,15 @@ describe('Snapshots API', () => {
       });
 
       expect(response.statusCode).toBe(200);
-      expect(mockPrisma.event.findMany).toHaveBeenCalledWith({
+      expect(mockPrisma.eventStore.findMany).toHaveBeenCalledWith({
         where: {
-          actorId: actor.id,
+          aggregateId: actor.id,
           timestamp: {
             gte: new Date('2024-01-01T00:00:00Z'),
             lte: new Date('2024-12-31T23:59:59Z')
           }
         },
-        orderBy: { timestamp: 'asc' }
+        orderBy: [{ timestamp: 'asc' }, { version: 'asc' }]
       });
     });
 
@@ -118,7 +120,7 @@ describe('Snapshots API', () => {
 
       mockPrisma.actor.findUnique.mockResolvedValue(actor as any);
       mockPrisma.snapshot.findUnique.mockResolvedValue(null);
-      mockPrisma.event.findMany.mockResolvedValue([]);
+      mockPrisma.eventStore.findMany.mockResolvedValue([]);
 
       const response = await app.inject({
         method: 'GET',
@@ -169,7 +171,8 @@ describe('Snapshots API', () => {
         }
       ];
 
-      mockPrisma.event.findMany.mockResolvedValue(events as any);
+      mockPrisma.position.findUnique.mockResolvedValue(position as any);
+      mockPrisma.eventStore.findMany.mockResolvedValue(events as any);
 
       const response = await app.inject({
         method: 'GET',
@@ -185,7 +188,8 @@ describe('Snapshots API', () => {
     it('should filter position history by date range', async () => {
       const position = createMockPosition();
 
-      mockPrisma.event.findMany.mockResolvedValue([]);
+      mockPrisma.position.findUnique.mockResolvedValue(position as any);
+      mockPrisma.eventStore.findMany.mockResolvedValue([]);
 
       const response = await app.inject({
         method: 'GET',
@@ -193,17 +197,15 @@ describe('Snapshots API', () => {
       });
 
       expect(response.statusCode).toBe(200);
-      expect(mockPrisma.event.findMany).toHaveBeenCalledWith({
+      expect(mockPrisma.eventStore.findMany).toHaveBeenCalledWith({
         where: {
-          payload: {
-            contains: position.id
-          },
+          aggregateId: position.id,
           timestamp: {
             gte: new Date('2024-06-01T00:00:00Z'),
             lte: new Date('2024-06-30T23:59:59Z')
           }
         },
-        orderBy: { timestamp: 'asc' }
+        orderBy: [{ timestamp: 'asc' }, { version: 'asc' }]
       });
     });
 
@@ -230,8 +232,8 @@ describe('Snapshots API', () => {
       });
 
       mockPrisma.actor.findUnique.mockResolvedValue(actor as any);
-      mockPrisma.snapshot.findUnique.mockResolvedValue(snapshot as any);
-      mockPrisma.event.findMany.mockResolvedValue([]);
+      mockPrisma.snapshot.findFirst.mockResolvedValue(null);
+      mockPrisma.eventStore.findMany.mockResolvedValue([]);
 
       const asOf = '2024-06-01T00:00:00Z';
       const response = await app.inject({
@@ -251,7 +253,7 @@ describe('Snapshots API', () => {
         aggregateType: 'Position'
       });
 
-      mockPrisma.snapshot.findUnique.mockResolvedValue(snapshot as any);
+      mockPrisma.snapshot.findFirst.mockResolvedValue(snapshot as any);
 
       const asOf = '2024-06-01T00:00:00Z';
       const response = await app.inject({

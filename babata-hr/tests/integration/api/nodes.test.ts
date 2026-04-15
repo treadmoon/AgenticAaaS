@@ -76,7 +76,7 @@ describe('Nodes API', () => {
         where: { type: 'COMPANY' },
         skip: 0,
         take: 20,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { name: 'asc' }
       });
     });
 
@@ -112,7 +112,7 @@ describe('Nodes API', () => {
         where: {},
         skip: 10,
         take: 10,
-        orderBy: { createdAt: 'desc' }
+        orderBy: { name: 'asc' }
       });
     });
 
@@ -278,15 +278,12 @@ describe('Nodes API', () => {
   describe('GET /api/nodes/:nodeId/budget', () => {
     it('should return budget information', async () => {
       const node = createMockNode();
-      const nodeWithPositions = {
-        ...node,
-        positions: [
-          { id: '1', compPackage: { annualCost: 100000 } },
-          { id: '2', compPackage: { annualCost: 150000 } }
-        ]
-      };
 
-      mockPrisma.node.findUnique.mockResolvedValue(nodeWithPositions as any);
+      mockPrisma.node.findUnique.mockResolvedValue(node as any);
+      mockPrisma.position.findMany.mockResolvedValue([
+        { id: '1', nodeId: node.id, compPackage: { annualCost: 100000 } },
+        { id: '2', nodeId: node.id, compPackage: { annualCost: 150000 } }
+      ] as any);
 
       const response = await app.inject({
         method: 'GET',
@@ -295,10 +292,10 @@ describe('Nodes API', () => {
 
       expect(response.statusCode).toBe(200);
       const body = JSON.parse(response.body);
-      expect(body.data.budgetLimit).toBe(1000000);
-      expect(body.data.totalAllocated).toBeDefined();
-      expect(body.data.remaining).toBeDefined();
-      expect(body.data.utilizationPercent).toBeDefined();
+      expect(body.data.totalBudget).toBe(1000000);
+      expect(body.data.allocatedBudget).toBeDefined();
+      expect(body.data.remainingBudget).toBeDefined();
+      expect(body.data.utilizationRate).toBeDefined();
     });
 
     it('should return 404 when node not found', async () => {
@@ -320,16 +317,9 @@ describe('Nodes API', () => {
   describe('GET /api/nodes/:nodeId/hc', () => {
     it('should return headcount information', async () => {
       const node = createMockNode();
-      const nodeWithPositions = {
-        ...node,
-        positions: [
-          { id: '1', currentActor: { id: '550e8400-e29b-41d4-a716-446655440001' } },
-          { id: '2', currentActor: { id: '550e8400-e29b-41d4-a716-446655440002' } },
-          { id: '3', currentActor: null }
-        ]
-      };
 
-      mockPrisma.node.findUnique.mockResolvedValue(nodeWithPositions as any);
+      mockPrisma.node.findUnique.mockResolvedValue(node as any);
+      mockPrisma.position.count.mockResolvedValue(2);
 
       const response = await app.inject({
         method: 'GET',
@@ -338,10 +328,10 @@ describe('Nodes API', () => {
 
       expect(response.statusCode).toBe(200);
       const body = JSON.parse(response.body);
-      expect(body.data.hcQuota).toBe(50);
-      expect(body.data.totalHC).toBeDefined();
+      expect(body.data.totalHC).toBe(50);
+      expect(body.data.allocatedHC).toBeDefined();
       expect(body.data.remainingHC).toBeDefined();
-      expect(body.data.utilizationPercent).toBeDefined();
+      expect(body.data.utilizationRate).toBeDefined();
     });
 
     it('should return 404 when node not found', async () => {
@@ -384,7 +374,7 @@ describe('Nodes API', () => {
     });
 
     it('should create a child node with parentId', async () => {
-      const parentNode = createMockNode({ id: '770e8400-e29b-41d4-a716-446655440001' });
+      const parentNode = createMockNode({ id: '770e8400-e29b-41d4-a716-446655440001', type: 'COMPANY' });
       const newNode = createMockNode({ parentId: parentNode.id, type: 'DEPARTMENT' });
 
       mockPrisma.node.findUnique.mockResolvedValue(parentNode as any);

@@ -110,18 +110,20 @@ export class SnapshotService {
       throw new NotFoundError('Actor', actorId);
     }
 
-    return this.getStateAt(
+    const actorBase = {
+      id: actorId,
+      name: actor.name,
+      email: actor.email,
+      status: actor.status,
+      positionId: actor.currentPositionId
+    };
+
+    const result = await this.getStateAt(
       actorId,
       'Actor',
       asOf,
       (state, event) => {
-        const base = state ?? {
-          id: actorId,
-          name: actor.name,
-          email: actor.email,
-          status: actor.status,
-          positionId: actor.currentPositionId
-        };
+        const base = state ?? actorBase;
 
         switch (event.eventType) {
           case 'ActorAssigned':
@@ -146,6 +148,11 @@ export class SnapshotService {
         }
       }
     );
+
+    return {
+      ...result,
+      state: result.state ?? actorBase
+    };
   }
 
   /**

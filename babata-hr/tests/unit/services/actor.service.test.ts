@@ -468,7 +468,7 @@ describe('ActorService', () => {
         where: { id: mockPosition.id },
         data: {
           status: 'OCCUPIED',
-          currentActorId: mockActor.id
+          currentActor: { connect: { id: mockActor.id } }
         }
       });
     });
@@ -524,7 +524,7 @@ describe('ActorService', () => {
         where: { id: mockPosition.id },
         data: {
           status: 'VACANT',
-          currentActorId: null
+          currentActor: { disconnect: true }
         }
       });
     });

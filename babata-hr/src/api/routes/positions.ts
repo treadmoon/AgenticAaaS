@@ -3,11 +3,6 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { PositionService } from '../../services/position.service.js';
-import {
-  CreatePositionSchema,
-  UpdatePositionSchema,
-  PositionIdSchema
-} from '../../lib/validation.js';
 
 export async function positionsRouter(app: FastifyInstance): Promise<void> {
   const positionService = new PositionService(app.ctx.prisma);
@@ -40,7 +35,13 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/:positionId', {
     schema: {
-      params: PositionIdSchema
+      params: {
+        type: 'object',
+        required: ['positionId'],
+        properties: {
+          positionId: { type: 'string', format: 'uuid' }
+        }
+      }
     }
   }, async (request: FastifyRequest<{ Params: { positionId: string } }>, reply: FastifyReply) => {
     const { positionId } = request.params;
@@ -51,7 +52,13 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/:positionId/chain', {
     schema: {
-      params: PositionIdSchema
+      params: {
+        type: 'object',
+        required: ['positionId'],
+        properties: {
+          positionId: { type: 'string', format: 'uuid' }
+        }
+      }
     }
   }, async (request: FastifyRequest<{ Params: { positionId: string } }>, reply: FastifyReply) => {
     const { positionId } = request.params;
@@ -62,7 +69,18 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/', {
     schema: {
-      body: CreatePositionSchema
+      body: {
+        type: 'object',
+        required: ['title', 'nodeId'],
+        properties: {
+          title: { type: 'string', minLength: 1, maxLength: 255 },
+          nodeId: { type: 'string', format: 'uuid' },
+          reportsToId: { type: 'string', format: 'uuid', nullable: true },
+          proxyId: { type: 'string', format: 'uuid', nullable: true },
+          compPackageId: { type: 'string', format: 'uuid', nullable: true },
+          status: { type: 'string', enum: ['VACANT', 'OCCUPIED', 'ARCHIVED'] }
+        }
+      }
     }
   }, async (request: FastifyRequest<{ Body: { title: string; nodeId: string; reportsToId?: string | null; proxyId?: string | null; compPackageId?: string | null; status?: 'VACANT' | 'OCCUPIED' | 'ARCHIVED' } }>, reply: FastifyReply) => {
     const position = await positionService.create(request.body);
@@ -72,8 +90,22 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:positionId', {
     schema: {
-      params: PositionIdSchema,
-      body: UpdatePositionSchema
+      params: {
+        type: 'object',
+        required: ['positionId'],
+        properties: {
+          positionId: { type: 'string', format: 'uuid' }
+        }
+      },
+      body: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', minLength: 1, maxLength: 255 },
+          reportsToId: { type: 'string', format: 'uuid', nullable: true },
+          proxyId: { type: 'string', format: 'uuid', nullable: true },
+          status: { type: 'string', enum: ['VACANT', 'OCCUPIED', 'ARCHIVED'] }
+        }
+      }
     }
   }, async (request: FastifyRequest<{ Params: { positionId: string }; Body: { title?: string; reportsToId?: string | null; proxyId?: string | null; status?: 'VACANT' | 'OCCUPIED' | 'ARCHIVED' } }>, reply: FastifyReply) => {
     const { positionId } = request.params;

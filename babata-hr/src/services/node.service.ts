@@ -165,6 +165,11 @@ export class NodeService {
    * Get children of a node
    */
   async getChildren(parentId: string): Promise<Node[]> {
+    const parent = await this.prisma.node.findUnique({ where: { id: parentId } });
+    if (!parent) {
+      throw new NotFoundError('Node', parentId);
+    }
+
     const nodes = await this.prisma.node.findMany({
       where: { parentId },
       orderBy: { name: 'asc' }

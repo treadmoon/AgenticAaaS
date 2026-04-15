@@ -203,6 +203,16 @@ export class PositionService {
 
     const visited = new Set<string>();
 
+    // Check if initial position exists
+    const initialPosition = await this.prisma.position.findUnique({
+      where: { id: positionId },
+      include: { node: { select: { id: true, name: true } } }
+    });
+
+    if (!initialPosition) {
+      throw new NotFoundError('Position', positionId);
+    }
+
     while (currentId && !visited.has(currentId)) {
       visited.add(currentId);
 

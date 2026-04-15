@@ -595,7 +595,7 @@ describe('IntentService', () => {
         where: { id: 'position-1' },
         data: expect.objectContaining({
           status: 'OCCUPIED',
-          currentActorId: 'actor-1',
+          currentActor: { connect: { id: 'actor-1' } },
         }),
       });
     });

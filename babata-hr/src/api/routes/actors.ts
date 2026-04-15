@@ -3,11 +3,14 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { ActorService } from '../../services/actor.service.js';
-import {
-  CreateActorSchema,
-  UpdateActorSchema,
-  ActorIdSchema
-} from '../../lib/validation.js';
+
+const actorIdParams = {
+  type: 'object' as const,
+  required: ['actorId'] as string[],
+  properties: {
+    actorId: { type: 'string', format: 'uuid' }
+  }
+};
 
 export async function actorsRouter(app: FastifyInstance): Promise<void> {
   const actorService = new ActorService(app.ctx.prisma);
@@ -43,9 +46,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:actorId', {
-    schema: {
-      params: ActorIdSchema
-    }
+    schema: { params: actorIdParams }
   }, async (request: FastifyRequest<{ Params: { actorId: string } }>, reply: FastifyReply) => {
     const { actorId } = request.params;
     const actor = await actorService.getByIdWithPosition(actorId);
@@ -55,7 +56,16 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/', {
     schema: {
-      body: CreateActorSchema
+      body: {
+        type: 'object',
+        required: ['name', 'email'],
+        properties: {
+          name: { type: 'string', minLength: 1, maxLength: 255 },
+          email: { type: 'string', format: 'email' },
+          skillTags: { type: 'array', items: { type: 'string' } },
+          status: { type: 'string', enum: ['ONBOARDING', 'ACTIVE', 'INACTIVE', 'OFFBOARDING', 'TERMINATED'] }
+        }
+      }
     }
   }, async (request: FastifyRequest, reply: FastifyReply) => {
     const actor = await actorService.create(request.body as any);
@@ -65,8 +75,16 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:actorId', {
     schema: {
-      params: ActorIdSchema,
-      body: UpdateActorSchema
+      params: actorIdParams,
+      body: {
+        type: 'object',
+        properties: {
+          name: { type: 'string', minLength: 1, maxLength: 255 },
+          email: { type: 'string', format: 'email' },
+          skillTags: { type: 'array', items: { type: 'string' } },
+          status: { type: 'string', enum: ['ONBOARDING', 'ACTIVE', 'INACTIVE', 'OFFBOARDING', 'TERMINATED'] }
+        }
+      }
     }
   }, async (request: FastifyRequest, reply: FastifyReply) => {
     const { actorId } = request.params as any;
@@ -76,9 +94,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.delete('/:actorId', {
-    schema: {
-      params: ActorIdSchema
-    }
+    schema: { params: actorIdParams }
   }, async (request: FastifyRequest<{ Params: { actorId: string } }>, reply: FastifyReply) => {
     const { actorId } = request.params;
     await actorService.delete(actorId);
@@ -105,9 +121,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.delete('/:actorId/position', {
-    schema: {
-      params: ActorIdSchema
-    }
+    schema: { params: actorIdParams }
   }, async (request: FastifyRequest<{ Params: { actorId: string } }>, reply: FastifyReply) => {
     const { actorId } = request.params;
     const actor = await actorService.removeFromPosition(actorId);
@@ -117,7 +131,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:actorId/status', {
     schema: {
-      params: ActorIdSchema,
+      params: actorIdParams,
       body: {
         type: 'object',
         required: ['status'],
