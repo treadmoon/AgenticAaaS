@@ -61,6 +61,25 @@ vi.mock('../../../../src/api/middleware/error.js', () => ({
   errorHandler: vi.fn()
 }));
 
+// Mock swagger modules
+vi.mock('@fastify/swagger', () => ({
+  default: vi.fn(async (app: FastifyInstance, opts: any, next: Function) => {
+    await next();
+  })
+}));
+
+vi.mock('@fastify/swagger-ui', () => ({
+  default: vi.fn(async (app: FastifyInstance, opts: any, next: Function) => {
+    await next();
+  })
+}));
+
+vi.mock('@scalar/fastify-api-reference', () => ({
+  default: vi.fn(async (app: FastifyInstance, opts: any, next: Function) => {
+    await next();
+  })
+}));
+
 // Mock process.exit
 const mockExit = vi.spyOn(process, 'exit').mockImplementation((() => {}) as any);
 

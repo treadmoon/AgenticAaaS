@@ -2,6 +2,9 @@
 // Main API server setup and plugin registration
 
 import Fastify, { FastifyInstance } from 'fastify';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
+import scalar from '@scalar/fastify-api-reference';
 import { PrismaClient } from '@prisma/client';
 import { actorsRouter } from './routes/actors.js';
 import { positionsRouter } from './routes/positions.js';
@@ -24,6 +27,43 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   app.decorate('ctx', { prisma } as AppContext);
+
+  // Swagger OpenAPI documentation
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: 'BabataHR API',
+        description: 'Agentic Organization Management System - Event-sourced HR platform with Intent-driven architecture',
+        version: '1.0.0'
+      },
+      servers: [
+        { url: 'http://localhost:3000', description: 'Development' }
+      ],
+      tags: [
+        { name: 'actors', description: 'Actor/Employee management' },
+        { name: 'positions', description: 'Position/Role management' },
+        { name: 'nodes', description: 'Organization node management' },
+        { name: 'intents', description: 'Intent (change request) management' },
+        { name: 'snapshots', description: 'Time-travel queries and snapshots' }
+      ]
+    }
+  });
+
+  await app.register(swaggerUi, {
+    routePrefix: '/docs',
+    uiConfig: {
+      docExpansion: 'list',
+      deepLinking: true
+    }
+  });
+
+  await app.register(scalar, {
+    routePrefix: '/scalar',
+    configuration: {
+      title: 'BabataHR API',
+      theme: 'purple'
+    }
+  });
 
   app.setErrorHandler(errorHandler);
 
@@ -60,3 +100,6 @@ declare module 'fastify' {
     ctx: AppContext;
   }
 }
+
+// Start server when this file is run directly
+startServer();

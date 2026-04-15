@@ -118,7 +118,9 @@ export class SnapshotService {
       positionId: actor.currentPositionId
     };
 
-    const result = await this.getStateAt(
+    type ActorState = typeof actorBase;
+
+    const result = await this.getStateAt<ActorState>(
       actorId,
       'Actor',
       asOf,

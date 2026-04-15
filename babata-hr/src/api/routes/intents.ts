@@ -20,6 +20,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/', {
     schema: {
+      tags: ['intents'],
       querystring: {
         type: 'object',
         properties: {
@@ -46,7 +47,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:intentId', {
-    schema: { params: intentIdParams }
+    schema: { tags: ['intents'], params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
     const intent = await intentService.getByIdWithDetails(intentId);
@@ -56,6 +57,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/', {
     schema: {
+      tags: ['intents'],
       body: {
         type: 'object',
         required: ['type', 'actorId', 'createdById'],
@@ -155,7 +157,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/:intentId/approve', {
-    schema: { params: intentIdParams }
+    schema: { tags: ['intents'], params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
     const intent = await intentService.approve(intentId);
@@ -164,7 +166,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/:intentId/reject', {
-    schema: { params: intentIdParams }
+    schema: { tags: ['intents'], params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
     const intent = await intentService.reject(intentId);
@@ -173,7 +175,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/:intentId/cancel', {
-    schema: { params: intentIdParams }
+    schema: { tags: ['intents'], params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
     const intent = await intentService.cancel(intentId);
@@ -182,7 +184,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/:intentId/execute', {
-    schema: { params: intentIdParams }
+    schema: { tags: ['intents'], params: intentIdParams }
   }, async (request: FastifyRequest<{ Params: { intentId: string } }>, reply: FastifyReply) => {
     const { intentId } = request.params;
 
@@ -205,6 +207,7 @@ export async function intentsRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:intentId/status', {
     schema: {
+      tags: ['intents'],
       params: intentIdParams,
       body: {
         type: 'object',

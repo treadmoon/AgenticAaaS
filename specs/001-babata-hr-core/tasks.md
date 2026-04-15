@@ -124,9 +124,43 @@
 
 ### 最终验证
 
-- [x] T055 ✅ 运行所有单元测试验证覆盖率 (604 tests pass, 23 test files)
-- [ ] T056 ⚠️ 运行集成测试验证 API 契约 (92/118 fail - integration tests need rework)
+- [ ] T055 ⚠️ [US1] [US2] [US3] 运行所有单元测试验证覆盖率 (722 tests pass, coverage 51% < 80% target)
+- [x] T056 ✅ [US1] [US2] [US3] 运行集成测试验证 API 契约 (722/722 pass - fixed 22 integration test failures)
 - [x] T057 ✅ 验证代码符合 ESLint 规则 (ESLint config added, only CLI warnings)
+
+---
+
+## Phase 7: DX & Operations（开发者体验与运维）
+
+### API 文档
+
+- [x] T058 ✅ [P] 添加 @fastify/swagger 生成 OpenAPI 规范 in src/api/index.ts
+- [x] T059 ✅ [P] 集成 Scalar UI 提供交互式 API 文档
+
+### E2E 测试
+
+- [ ] T060 [P] 配置 Playwright 测试框架 in tests/e2e/
+- [ ] T061 [P] [US1] 编写 Actor 入职流程 E2E 测试
+- [ ] T062 [P] [US1] 编写 Position 分配流程 E2E 测试
+- [ ] T063 [P] [US2] 编写 Intent 审批执行流程 E2E 测试
+
+### Docker 部署
+
+- [ ] T064 [P] 创建 docker-compose.yml (postgres + app)
+- [ ] T065 [P] 创建 Dockerfile
+
+### 认证
+
+- [ ] T066 [P] 添加 @fastify/jwt 认证支持
+- [ ] T067 [P] 保护 API 端点需要认证
+
+### 前端界面
+
+- [ ] T068 [US1] [US2] [US3] 创建 React + Vite 前端项目
+- [ ] T069 [US1] 实现 Actor 管理界面
+- [ ] T070 [US1] 实现 Position 管理界面
+- [ ] T071 [US1] 实现 Node 组织结构界面
+- [ ] T072 [US2] [US3] 实现 Intent 申请与审批界面
 
 ---
 
@@ -144,7 +178,16 @@ Phase 4 (Intent & Policy) — 依赖 Phase 3 完成
 Phase 5 (API) — 依赖 Phase 4 完成
     ↓
 Phase 6 (Testing) — 依赖 Phase 5 完成
+    ↓
+Phase 7 (DX & Operations) — 可独立进行
 ```
+
+### Phase 7 并行机会
+- T058, T059（API 文档）可并行
+- T060-T063（E2E 测试）可并行
+- T064, T065（Docker）可并行
+- T066, T067（认证）可并行
+- T068-T072（前端）依赖 T066-T067（认证）
 
 ---
 
@@ -169,12 +212,21 @@ Phase 6 (Testing) — 依赖 Phase 5 完成
 1. 先完成 T001-T013 建立基础设施
 2. 再完成 T014-T028 建立核心服务
 3. 最后完成 T029-T050 建立 Intent 评估和 API
+4. Phase 6 完成后核心功能可用（722 tests pass）
+5. Phase 7 按需添加（文档、测试、部署、认证、前端）
+
+**Phase 7 推荐顺序**：
+1. T058-T059（OpenAPI 文档）— 改善开发者体验
+2. T060-T063（E2E 测试）— 保护核心用户流程
+3. T064-T065（Docker）— 简化本地开发和 CI/CD
+4. T066-T067（认证）— 安全加固
+5. T068-T072（前端）— 完整 UI（可选，视产品需求）
 
 ---
 
 ## 统计
 
-- **总任务数**: 57
-- **已完成**: 52 ✅
-- **部分完成**: 3 ⚠️ (T056, T057 集成测试和 ESLint)
-- **未完成**: 2 (T055 部分 - 覆盖率 51% < 80%)
+- **总任务数**: 72
+- **已完成**: 55 ✅
+- **部分完成**: 1 ⚠️ (T055 覆盖率 51% < 80%)
+- **未完成**: 16 (T060-T072)

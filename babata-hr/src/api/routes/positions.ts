@@ -9,6 +9,7 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/', {
     schema: {
+      tags: ['positions'],
       querystring: {
         type: 'object',
         properties: {
@@ -35,6 +36,7 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/:positionId', {
     schema: {
+      tags: ['positions'],
       params: {
         type: 'object',
         required: ['positionId'],
@@ -52,6 +54,7 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/:positionId/chain', {
     schema: {
+      tags: ['positions'],
       params: {
         type: 'object',
         required: ['positionId'],
@@ -69,6 +72,7 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/', {
     schema: {
+      tags: ['positions'],
       body: {
         type: 'object',
         required: ['title', 'nodeId'],
@@ -90,6 +94,7 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:positionId', {
     schema: {
+      tags: ['positions'],
       params: {
         type: 'object',
         required: ['positionId'],
@@ -116,6 +121,7 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/:positionId/comp-package/:compPackageId', {
     schema: {
+      tags: ['positions'],
       params: {
         type: 'object',
         required: ['positionId', 'compPackageId'],

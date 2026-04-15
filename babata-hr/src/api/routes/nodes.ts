@@ -17,6 +17,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/', {
     schema: {
+      tags: ['nodes'],
       querystring: {
         type: 'object',
         properties: {
@@ -41,14 +42,16 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
     });
   });
 
-  app.get('/roots', async (_request: FastifyRequest, reply: FastifyReply) => {
+  app.get('/roots', {
+    schema: { tags: ['nodes'] }
+  }, async (_request: FastifyRequest, reply: FastifyReply) => {
     const nodes = await nodeService.getRootNodes();
 
     return reply.send({ data: nodes });
   });
 
   app.get('/:nodeId', {
-    schema: { params: nodeIdParams }
+    schema: { tags: ['nodes'], params: nodeIdParams }
   }, async (request: FastifyRequest<{ Params: { nodeId: string } }>, reply: FastifyReply) => {
     const { nodeId } = request.params;
     const node = await nodeService.getByIdWithRelations(nodeId);
@@ -57,7 +60,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:nodeId/children', {
-    schema: { params: nodeIdParams }
+    schema: { tags: ['nodes'], params: nodeIdParams }
   }, async (request: FastifyRequest<{ Params: { nodeId: string } }>, reply: FastifyReply) => {
     const { nodeId } = request.params;
     const children = await nodeService.getChildren(nodeId);
@@ -66,7 +69,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:nodeId/budget', {
-    schema: { params: nodeIdParams }
+    schema: { tags: ['nodes'], params: nodeIdParams }
   }, async (request: FastifyRequest<{ Params: { nodeId: string } }>, reply: FastifyReply) => {
     const { nodeId } = request.params;
     const budget = await nodeService.getBudgetBucket(nodeId);
@@ -75,7 +78,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:nodeId/hc', {
-    schema: { params: nodeIdParams }
+    schema: { tags: ['nodes'], params: nodeIdParams }
   }, async (request: FastifyRequest<{ Params: { nodeId: string } }>, reply: FastifyReply) => {
     const { nodeId } = request.params;
     const hc = await nodeService.getHCBucket(nodeId);
@@ -85,6 +88,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/', {
     schema: {
+      tags: ['nodes'],
       body: {
         type: 'object',
         required: ['name', 'type', 'budgetLimit', 'hcQuota'],
@@ -106,6 +110,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:nodeId', {
     schema: {
+      tags: ['nodes'],
       params: nodeIdParams,
       body: {
         type: 'object',

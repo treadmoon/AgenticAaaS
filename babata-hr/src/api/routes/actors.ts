@@ -17,6 +17,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/', {
     schema: {
+      tags: ['actors'],
       querystring: {
         type: 'object',
         properties: {
@@ -46,7 +47,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.get('/:actorId', {
-    schema: { params: actorIdParams }
+    schema: { tags: ['actors'], params: actorIdParams }
   }, async (request: FastifyRequest<{ Params: { actorId: string } }>, reply: FastifyReply) => {
     const { actorId } = request.params;
     const actor = await actorService.getByIdWithPosition(actorId);
@@ -56,6 +57,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/', {
     schema: {
+      tags: ['actors'],
       body: {
         type: 'object',
         required: ['name', 'email'],
@@ -75,6 +77,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:actorId', {
     schema: {
+      tags: ['actors'],
       params: actorIdParams,
       body: {
         type: 'object',
@@ -94,7 +97,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.delete('/:actorId', {
-    schema: { params: actorIdParams }
+    schema: { tags: ['actors'], params: actorIdParams }
   }, async (request: FastifyRequest<{ Params: { actorId: string } }>, reply: FastifyReply) => {
     const { actorId } = request.params;
     await actorService.delete(actorId);
@@ -104,6 +107,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
 
   app.post('/:actorId/position/:positionId', {
     schema: {
+      tags: ['actors'],
       params: {
         type: 'object',
         required: ['actorId', 'positionId'],
@@ -121,7 +125,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
   });
 
   app.delete('/:actorId/position', {
-    schema: { params: actorIdParams }
+    schema: { tags: ['actors'], params: actorIdParams }
   }, async (request: FastifyRequest<{ Params: { actorId: string } }>, reply: FastifyReply) => {
     const { actorId } = request.params;
     const actor = await actorService.removeFromPosition(actorId);
@@ -131,6 +135,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
 
   app.patch('/:actorId/status', {
     schema: {
+      tags: ['actors'],
       params: actorIdParams,
       body: {
         type: 'object',

@@ -10,6 +10,7 @@ export async function snapshotsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/actor/:actorId', {
     schema: {
+      tags: ['snapshots'],
       params: {
         type: 'object',
         required: ['actorId'],
@@ -59,6 +60,7 @@ export async function snapshotsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/position/:positionId', {
     schema: {
+      tags: ['snapshots'],
       params: {
         type: 'object',
         required: ['positionId'],
@@ -88,6 +90,7 @@ export async function snapshotsRouter(app: FastifyInstance): Promise<void> {
 
   app.get('/:aggregateType/:aggregateId', {
     schema: {
+      tags: ['snapshots'],
       params: {
         type: 'object',
         required: ['aggregateType', 'aggregateId'],
@@ -133,7 +136,9 @@ export async function snapshotsRouter(app: FastifyInstance): Promise<void> {
     return reply.send({ data: history });
   });
 
-  app.post('/cleanup', async (_request: FastifyRequest, reply: FastifyReply) => {
+  app.post('/cleanup', {
+    schema: { tags: ['snapshots'] }
+  }, async (_request: FastifyRequest, reply: FastifyReply) => {
     const count = await snapshotService.cleanupExpired();
 
     return reply.send({
