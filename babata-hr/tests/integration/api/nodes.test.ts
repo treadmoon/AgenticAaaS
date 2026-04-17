@@ -3,6 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Fastify, { FastifyInstance } from 'fastify';
+import fastifyJwt from '@fastify/jwt';
 import { nodesRouter } from '../../../src/api/routes/nodes.js';
 import { createMockPrisma, createMockNode, MockPrisma } from '../helpers.js';
 
@@ -13,6 +14,7 @@ import { createMockPrisma, createMockNode, MockPrisma } from '../helpers.js';
 describe('Nodes API', () => {
   let app: FastifyInstance;
   let mockPrisma: MockPrisma;
+  let authHeader: { authorization: string };
 
   beforeEach(async () => {
     mockPrisma = createMockPrisma();
@@ -24,6 +26,15 @@ describe('Nodes API', () => {
 
     app.decorate('ctx', { prisma: mockPrisma } as any);
     app.setErrorHandler(errorHandler);
+
+    // Register JWT plugin
+    await app.register(fastifyJwt, {
+      secret: 'test-secret'
+    });
+
+    // Generate auth token for protected routes
+    const token = app.jwt.sign({ id: 'user-1', email: 'test@example.com', name: 'Test User', role: 'admin' });
+    authHeader = { authorization: `Bearer ${token}` };
 
     await app.register(nodesRouter, { prefix: '/api/nodes' });
   });
@@ -359,6 +370,7 @@ describe('Nodes API', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/api/nodes',
+        headers: authHeader,
         payload: {
           name: 'New Company',
           type: 'COMPANY',
@@ -383,6 +395,7 @@ describe('Nodes API', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/api/nodes',
+        headers: authHeader,
         payload: {
           name: 'New Division',
           type: 'DIVISION',
@@ -407,6 +420,7 @@ describe('Nodes API', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/api/nodes',
+        headers: authHeader,
         payload: {
           name: 'Managed Division',
           type: 'DEPARTMENT',
@@ -481,6 +495,7 @@ describe('Nodes API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/nodes/${node.id}`,
+        headers: authHeader,
         payload: {
           name: 'Updated Engineering'
         }
@@ -501,6 +516,7 @@ describe('Nodes API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/nodes/${node.id}`,
+        headers: authHeader,
         payload: {
           budgetLimit: 1500000
         }
@@ -521,6 +537,7 @@ describe('Nodes API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/nodes/${node.id}`,
+        headers: authHeader,
         payload: {
           hcQuota: 75
         }
@@ -543,6 +560,7 @@ describe('Nodes API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/nodes/${node.id}`,
+        headers: authHeader,
         payload: {
           managerId
         }
@@ -563,6 +581,7 @@ describe('Nodes API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/nodes/${node.id}`,
+        headers: authHeader,
         payload: {
           managerId: null
         }
@@ -579,6 +598,7 @@ describe('Nodes API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: '/api/nodes/770e8400-e29b-41d4-a716-446655440099',
+        headers: authHeader,
         payload: {
           name: 'New Name'
         }

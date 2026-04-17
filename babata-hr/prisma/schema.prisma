@@ -43,6 +43,9 @@ model Actor {
   // Proxy for other actors
   proxiedFor        Position[] @relation("PositionProxy")
 
+  // RBAC
+  actorRoles        ActorRole[]
+
   @@index([status])
   @@index([email])
 }
@@ -270,4 +273,63 @@ model Snapshot {
 
   @@unique([aggregateId, aggregateType])
   @@index([aggregateId])
+}
+
+// ============================================================================
+// RBAC Tables
+// ============================================================================
+
+model Role {
+  id          String    @id @default(uuid())
+  name        RoleName  @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  actorRoles       ActorRole[]
+  rolePermissions  RolePermission[]
+}
+
+enum RoleName {
+  ADMIN
+  HR
+  MANAGER
+  EMPLOYEE
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  rolePermissions  RolePermission[]
+}
+
+model ActorRole {
+  id        String   @id @default(uuid())
+  actorId   String
+  roleId    String
+  createdAt DateTime @default(now())
+
+  actor  Actor  @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([actorId, roleId])
+  @@index([actorId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  id           String   @id @default(uuid())
+  roleId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
 }

@@ -3,6 +3,7 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { PositionService } from '../../services/position.service.js';
+import { authenticate } from '../middleware/auth.js';
 
 export async function positionsRouter(app: FastifyInstance): Promise<void> {
   const positionService = new PositionService(app.ctx.prisma);
@@ -87,6 +88,7 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
       }
     }
   }, async (request: FastifyRequest<{ Body: { title: string; nodeId: string; reportsToId?: string | null; proxyId?: string | null; compPackageId?: string | null; status?: 'VACANT' | 'OCCUPIED' | 'ARCHIVED' } }>, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const position = await positionService.create(request.body);
 
     return reply.status(201).send({ data: position });
@@ -113,6 +115,7 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
       }
     }
   }, async (request: FastifyRequest<{ Params: { positionId: string }; Body: { title?: string; reportsToId?: string | null; proxyId?: string | null; status?: 'VACANT' | 'OCCUPIED' | 'ARCHIVED' } }>, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const { positionId } = request.params;
     const position = await positionService.update(positionId, request.body);
 
@@ -132,6 +135,7 @@ export async function positionsRouter(app: FastifyInstance): Promise<void> {
       }
     }
   }, async (request: FastifyRequest<{ Params: { positionId: string; compPackageId: string } }>, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const { positionId, compPackageId } = request.params;
     const position = await positionService.linkCompPackage(positionId, compPackageId);
 

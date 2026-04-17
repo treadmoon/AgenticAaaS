@@ -3,6 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Fastify, { FastifyInstance } from 'fastify';
+import fastifyJwt from '@fastify/jwt';
 import { positionsRouter } from '../../../src/api/routes/positions.js';
 import { createMockPrisma, createMockPosition, createMockNode, MockPrisma } from '../helpers.js';
 
@@ -13,6 +14,7 @@ import { createMockPrisma, createMockPosition, createMockNode, MockPrisma } from
 describe('Positions API', () => {
   let app: FastifyInstance;
   let mockPrisma: MockPrisma;
+  let authHeader: { authorization: string };
 
   beforeEach(async () => {
     mockPrisma = createMockPrisma();
@@ -24,6 +26,15 @@ describe('Positions API', () => {
 
     app.decorate('ctx', { prisma: mockPrisma } as any);
     app.setErrorHandler(errorHandler);
+
+    // Register JWT plugin
+    await app.register(fastifyJwt, {
+      secret: 'test-secret'
+    });
+
+    // Generate auth token for protected routes
+    const token = app.jwt.sign({ id: 'user-1', email: 'test@example.com', name: 'Test User', role: 'admin' });
+    authHeader = { authorization: `Bearer ${token}` };
 
     await app.register(positionsRouter, { prefix: '/api/positions' });
   });
@@ -247,6 +258,7 @@ describe('Positions API', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/api/positions',
+        headers: authHeader,
         payload: {
           title: 'Software Engineer',
           nodeId: node.id
@@ -271,6 +283,7 @@ describe('Positions API', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/api/positions',
+        headers: authHeader,
         payload: {
           title: 'Team Lead',
           nodeId: node.id,
@@ -293,6 +306,7 @@ describe('Positions API', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/api/positions',
+        headers: authHeader,
         payload: {
           title: 'Occupied Position',
           nodeId: node.id,
@@ -358,6 +372,7 @@ describe('Positions API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/positions/${position.id}`,
+        headers: authHeader,
         payload: {
           title: 'Senior Software Engineer'
         }
@@ -380,6 +395,7 @@ describe('Positions API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/positions/${position.id}`,
+        headers: authHeader,
         payload: {
           reportsToId: reportsTo.id
         }
@@ -400,6 +416,7 @@ describe('Positions API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/positions/${position.id}`,
+        headers: authHeader,
         payload: {
           status: 'ARCHIVED'
         }
@@ -420,6 +437,7 @@ describe('Positions API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/positions/${position.id}`,
+        headers: authHeader,
         payload: {
           reportsToId: null
         }
@@ -436,6 +454,7 @@ describe('Positions API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: '/api/positions/660e8400-e29b-41d4-a716-446655440099',
+        headers: authHeader,
         payload: {
           title: 'New Title'
         }
@@ -469,7 +488,8 @@ describe('Positions API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: `/api/positions/${position.id}/comp-package/${compPackageId}`
+        url: `/api/positions/${position.id}/comp-package/${compPackageId}`,
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(200);
@@ -482,7 +502,8 @@ describe('Positions API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: '/api/positions/660e8400-e29b-41d4-a716-446655440099/comp-package/990e8400-e29b-41d4-a716-446655440000'
+        url: '/api/positions/660e8400-e29b-41d4-a716-446655440099/comp-package/990e8400-e29b-41d4-a716-446655440000',
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(404);
@@ -491,7 +512,8 @@ describe('Positions API', () => {
     it('should return 400 for invalid UUID format', async () => {
       const response = await app.inject({
         method: 'POST',
-        url: '/api/positions/invalid-uuid/comp-package/also-invalid'
+        url: '/api/positions/invalid-uuid/comp-package/also-invalid',
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(400);

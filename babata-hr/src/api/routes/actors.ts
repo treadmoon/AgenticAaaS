@@ -3,6 +3,7 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { ActorService } from '../../services/actor.service.js';
+import { authenticate } from '../middleware/auth.js';
 
 const actorIdParams = {
   type: 'object' as const,
@@ -70,6 +71,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
       }
     }
   }, async (request: FastifyRequest, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const actor = await actorService.create(request.body as any);
 
     return reply.status(201).send({ data: actor });
@@ -90,6 +92,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
       }
     }
   }, async (request: FastifyRequest, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const { actorId } = request.params as any;
     const actor = await actorService.update(actorId, request.body as any);
 
@@ -99,6 +102,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
   app.delete('/:actorId', {
     schema: { tags: ['actors'], params: actorIdParams }
   }, async (request: FastifyRequest<{ Params: { actorId: string } }>, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const { actorId } = request.params;
     await actorService.delete(actorId);
 
@@ -118,6 +122,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
       }
     }
   }, async (request: FastifyRequest<{ Params: { actorId: string; positionId: string } }>, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const { actorId, positionId } = request.params;
     const actor = await actorService.assignToPosition(actorId, positionId);
 
@@ -127,6 +132,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
   app.delete('/:actorId/position', {
     schema: { tags: ['actors'], params: actorIdParams }
   }, async (request: FastifyRequest<{ Params: { actorId: string } }>, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const { actorId } = request.params;
     const actor = await actorService.removeFromPosition(actorId);
 
@@ -146,6 +152,7 @@ export async function actorsRouter(app: FastifyInstance): Promise<void> {
       }
     }
   }, async (request: FastifyRequest<{ Params: { actorId: string }; Body: { status: 'ONBOARDING' | 'ACTIVE' | 'INACTIVE' | 'OFFBOARDING' | 'TERMINATED' } }>, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const { actorId } = request.params;
     const { status } = request.body;
     const actor = await actorService.updateStatus(actorId, status);

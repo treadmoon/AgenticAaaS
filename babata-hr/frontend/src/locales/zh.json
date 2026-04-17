@@ -1,0 +1,442 @@
+{
+  "common": {
+    "loading": "加载中...",
+    "save": "保存",
+    "cancel": "取消",
+    "create": "创建",
+    "edit": "编辑",
+    "delete": "删除",
+    "search": "搜索",
+    "actions": "操作",
+    "status": "状态",
+    "confirm": "确认",
+    "back": "返回",
+    "name": "姓名",
+    "email": "邮箱",
+    "reason": "原因",
+    "type": "类型",
+    "all": "全部",
+    "yes": "是",
+    "no": "否",
+    "close": "关闭",
+    "submit": "提交",
+    "reset": "重置",
+    "error": "错误",
+    "success": "成功",
+    "warning": "警告",
+    "info": "信息",
+    "loadingFailed": "加载失败",
+    "retry": "重试",
+    "noData": "暂无数据",
+    "total": "共 {count} 条",
+    "page": "第 {page} 页",
+    "perPage": "每页 {count} 条"
+  },
+  "nav": {
+    "home": "AI 助手",
+    "aiAssistant": "AI 助手",
+    "actors": "人员管理",
+    "positions": "岗位管理",
+    "organization": "组织架构",
+    "intents": "意图管理",
+    "settings": "设置",
+    "logout": "退出登录",
+    "dashboard": "控制台",
+    "approvals": "审批",
+    "knowledge": "知识库"
+  },
+  "app": {
+    "name": "BabataHR",
+    "tagline": "智能组织管理系统",
+    "version": "版本"
+  },
+  "chat": {
+    "placeholder": "问我任何问题...",
+    "send": "发送",
+    "voiceInput": "语音输入",
+    "attachFile": "添加附件",
+    "newChat": "新对话",
+    "chatHistory": "对话历史",
+    "searchConversations": "搜索对话...",
+    "noConversations": "暂无对话记录",
+    "noMatchingConversations": "没有找到匹配的对话",
+    "deleteConversation": "删除对话",
+    "exportChat": "导出对话",
+    "chatSettings": "对话设置",
+    "tools": {
+      "leaveRequest": "申请休假",
+      "checkAttendance": "查询考勤",
+      "payrollInquiry": "薪资查询",
+      "benefitsInfo": "福利信息",
+      "policyQuestion": "政策咨询",
+      "passwordReset": "重置密码",
+      "softwareAccess": "申请软件权限",
+      "itSupport": "IT 支持工单",
+      "orgChart": "组织架构图",
+      "whoIs": "人员查询",
+      "teamInfo": "团队信息"
+    },
+    "greeting": {
+      "morning": "早上好",
+      "afternoon": "下午好",
+      "evening": "晚上好",
+      "employee": "我是您的 HR 和 IT 助手。有什么可以帮您的吗？",
+      "manager": "您的团队在等待。有什么可以帮您管理的吗？",
+      "hr": "HR 控制中心已就绪。今天有什么人事问题可以帮您处理？",
+      "it": "系统检查完成。今天需要什么 IT 支持？",
+      "unauthenticated": "我是您的 AI HR 和 IT 助手。有什么可以帮您的吗？"
+    },
+    "features": {
+      "leaveManagement": "休假管理",
+      "attendanceTracking": "考勤追踪",
+      "itSupport": "IT 支持",
+      "policyQueries": "政策查询"
+    },
+    "status": {
+      "executing": "处理中...",
+      "success": "成功！",
+      "error": "失败，请重试。",
+      "idle": "待执行",
+      "loading": "加载中..."
+    },
+    "actions": {
+      "execute": "执行",
+      "dismiss": "忽略",
+      "view": "查看",
+      "submit": "提交"
+    },
+    "suggestions": {
+      "title": "建议问题",
+      "leave": "如何申请休假？",
+      "attendance": "我的考勤记录在哪里？",
+      "team": "我的团队成员有哪些？",
+      "policy": "公司的政策是什么？"
+    },
+    "empty": {
+      "title": "开始对话",
+      "subtitle": "与 AI 助手开始对话，获取 HR 和 IT 支持",
+      "getStarted": "开始使用"
+    },
+    "errors": {
+      "networkError": "网络错误，请检查您的连接",
+      "aiError": "AI 处理请求时出错，请重试",
+      "timeout": "请求超时，请重试"
+    }
+  },
+  "notifications": {
+    "title": "通知",
+    "all": "全部",
+    "info": "消息",
+    "warning": "警告",
+    "actionRequired": "待处理",
+    "markAllRead": "全部标为已读",
+    "markAsRead": "标为已读",
+    "noNotifications": "暂无通知",
+    "unread": "{count} 条未读"
+  },
+  "feedback": {
+    "title": "反馈",
+    "ratingLabel": "这个回答对您有帮助吗？",
+    "commentPlaceholder": "请分享您的想法（可选）",
+    "submit": "提交反馈",
+    "submitting": "提交中...",
+    "thankYou": "谢谢！",
+    "thankYouMessage": "您的反馈有助于我们改进 AI 助手",
+    "ratings": {
+      "poor": "较差 - 需要改进",
+      "fair": "一般 - 有些问题",
+      "good": "良好 - 有帮助",
+      "veryGood": "很好 - 很有帮助",
+      "excellent": "非常棒 - 正是我需要的！"
+    }
+  },
+  "settings": {
+    "title": "设置",
+    "appearance": "外观",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统",
+    "language": "语言",
+    "notifications": "通知",
+    "pushNotifications": "推送通知",
+    "pushNotificationsDesc": "获取重要更新的通知",
+    "sound": "声音",
+    "soundEffects": "音效",
+    "soundEffectsDesc": "新消息时播放提示音",
+    "data": "数据",
+    "exportHistory": "导出对话历史",
+    "clearHistory": "清除所有对话历史"
+  },
+  "auth": {
+    "login": "登录",
+    "logout": "退出",
+    "signingIn": "登录中...",
+    "invalidCredentials": "用户名或密码错误",
+    "signInTitle": "登录 BabataHR",
+    "signInSubtitle": "智能组织管理平台"
+  },
+  "actors": {
+    "title": "人员管理",
+    "addActor": "添加人员",
+    "editActor": "编辑人员",
+    "skills": "技能",
+    "skillTagsPlaceholder": "React, TypeScript, Node.js",
+    "noActors": "暂无人员",
+    "confirmDelete": "确定要删除该人员吗？",
+    "status": {
+      "ONBOARDING": "入职中",
+      "ACTIVE": "在职",
+      "INACTIVE": "离职",
+      "OFFBOARDING": "离职中",
+      "TERMINATED": "已终止"
+    }
+  },
+  "positions": {
+    "title": "岗位管理",
+    "addPosition": "添加岗位",
+    "editPosition": "编辑岗位",
+    "nodeId": "组织节点",
+    "reportsTo": "汇报给",
+    "noPositions": "暂无岗位",
+    "confirmDelete": "确定要删除该岗位吗？",
+    "status": {
+      "VACANT": "空缺",
+      "OCCUPIED": "已占用",
+      "ARCHIVED": "已归档"
+    }
+  },
+  "nodes": {
+    "title": "组织架构",
+    "budget": "预算",
+    "hcQuota": "人数配额",
+    "noNodes": "暂无组织节点",
+    "confirmDelete": "确定要删除该组织节点吗？",
+    "type": {
+      "COMPANY": "公司",
+      "DIVISION": "事业部",
+      "DEPARTMENT": "部门",
+      "TEAM": "团队"
+    }
+  },
+  "intents": {
+    "title": "意图管理",
+    "createIntent": "创建意图",
+    "approve": "批准",
+    "reject": "拒绝",
+    "cancel": "取消",
+    "execute": "执行",
+    "policyResults": "策略评估结果",
+    "policyBlocked": "该意图被阻止，无法继续执行。",
+    "noIntents": "暂无意图",
+    "confirmApprove": "确定要批准该意图吗？",
+    "confirmReject": "确定要拒绝该意图吗？",
+    "confirmCancel": "确定要取消该意图吗？",
+    "intentType": {
+      "ASSIGN": "分配",
+      "TRANSFER": "调动",
+      "TERMINATE": "离职",
+      "UPDATE_COMP": "调薪"
+    },
+    "status": {
+      "PENDING": "待审批",
+      "APPROVED": "已批准",
+      "REJECTED": "已拒绝",
+      "EXECUTED": "已执行",
+      "CANCELLED": "已取消"
+    },
+    "exitType": {
+      "voluntary": "主动离职",
+      "involuntary": "被动离职",
+      "retirement": "退休"
+    },
+    "form": {
+      "intentType": "意图类型",
+      "actorId": "人员",
+      "positionId": "岗位",
+      "exitType": "离职类型",
+      "reason": "原因",
+      "reasonPlaceholder": "请输入原因（最多500字）",
+      "createdBy": "创建人",
+      "creating": "创建中..."
+    }
+  },
+  "errors": {
+    "loadingFailed": "加载失败",
+    "saveFailed": "保存失败",
+    "deleteFailed": "删除失败",
+    "networkError": "网络错误",
+    "unknownError": "未知错误",
+    "retry": "重试"
+  },
+  "dashboard": {
+    "title": "控制台",
+    "subtitle": "智能组织管理系统",
+    "quickActions": "快捷操作",
+    "stats": {
+      "actors": "人员",
+      "positions": "岗位",
+      "nodes": "组织节点",
+      "intents": "意图"
+    },
+    "intentStatus": "意图状态概览",
+    "pending": "待审批",
+    "approved": "已批准",
+    "rejected": "已拒绝",
+    "executed": "已执行",
+    "active": "在职",
+    "inactive": "离职",
+    "onboarding": "入职中",
+    "vacant": "空缺",
+    "occupied": "已占用",
+    "total": "总计"
+  },
+  "admin": {
+    "employees": {
+      "title": "人员管理",
+      "addEmployee": "添加人员",
+      "editEmployee": "编辑人员",
+      "refresh": "刷新",
+      "refreshing": "刷新中...",
+      "noEmployees": "暂无人员",
+      "viewDetails": "查看详情",
+      "enable": "启用",
+      "disable": "禁用",
+      "employee": "员工",
+      "admin": "管理员",
+      "createdAt": "创建时间"
+    },
+    "knowledge": {
+      "title": "知识库",
+      "newDocument": "新建文档",
+      "editDocument": "编辑文档",
+      "save": "保存",
+      "saving": "保存中...",
+      "delete": "删除",
+      "confirmDelete": "确定要删除这篇文档吗？",
+      "noDocuments": "暂无文档",
+      "createFirst": "创建第一个文档",
+      "all": "全部",
+      "uncategorized": "未分类",
+      "version": "版本",
+      "archived": "已归档",
+      "updated": "更新于",
+      "categories": {
+        "policies": "政策制度",
+        "handbook": "员工手册",
+        "it": "IT指南"
+      },
+      "content": "内容",
+      "contentPlaceholder": "在此粘贴文档内容...",
+      "contentHelper": "文档将自动分块（约500字）并在保存时向量化。"
+    },
+    "org": {
+      "title": "组织管理",
+      "subtitle": "{departments} 个部门 · {positions} 个岗位 · {levels} 个职级",
+      "tabs": {
+        "chart": "组织架构图",
+        "departments": "部门管理",
+        "positions": "岗位管理",
+        "job_levels": "职级管理"
+      },
+      "department": {
+        "title": "部门",
+        "add": "添加部门",
+        "edit": "编辑部门",
+        "name": "部门名称",
+        "code": "部门编码",
+        "parent": "上级部门",
+        "manager": "部门经理",
+        "noParent": "无（顶级部门）",
+        "sortOrder": "排序"
+      },
+      "position": {
+        "title": "岗位",
+        "add": "添加岗位",
+        "edit": "编辑岗位",
+        "name": "岗位名称",
+        "code": "岗位编码",
+        "department": "所属部门",
+        "general": "通用（不限部门）"
+      },
+      "jobLevel": {
+        "title": "职级",
+        "add": "添加职级",
+        "edit": "编辑职级",
+        "name": "职级名称",
+        "code": "职级编码",
+        "track": "序列",
+        "level": "等级",
+        "salaryMin": "薪资下限",
+        "salaryMax": "薪资上限",
+        "salaryRange": "薪资范围",
+        "professional": "P — 专业序列",
+        "management": "M — 管理序列"
+      },
+      "noData": "暂无数据",
+      "getStarted": "创建第一个"
+    }
+  },
+  "approvals": {
+    "title": "审批工作台",
+    "newRequest": "发起申请",
+    "tabs": {
+      "pending": "待我审批",
+      "mine": "我发起的",
+      "done": "已处理"
+    },
+    "types": {
+      "leave": "请假",
+      "expense": "报销",
+      "overtime": "加班",
+      "attendance_fix": "补卡",
+      "transfer": "调岗",
+      "salary_adjust": "调薪",
+      "onboard": "入职确认",
+      "resignation": "离职"
+    },
+    "status": {
+      "pending": "审批中",
+      "approved": "已通过",
+      "rejected": "已驳回",
+      "cancelled": "已撤销"
+    },
+    "step": "第 {current}/{total} 步",
+    "hoursUnit": "小时",
+    "noData": {
+      "pending": "暂无待审批事项",
+      "mine": "暂无发起的申请",
+      "done": "暂无已处理记录"
+    },
+    "newRequest": {
+      "title": "发起申请",
+      "type": "申请类型",
+      "leaveType": "请假类型",
+      "expenseType": "报销类型",
+      "overtime": "加班",
+      "startDate": "开始日期",
+      "endDate": "结束日期",
+      "days": "天数",
+      "reason": "事由",
+      "amount": "金额",
+      "description": "说明",
+      "date": "日期",
+      "hours": "时长（小时）",
+      "submit": "提交申请",
+      "submitting": "提交中...",
+      "cancel": "取消",
+      "leaveTypes": {
+        "annual": "年假",
+        "sick": "病假",
+        "personal": "事假",
+        "lieu": "调休",
+        "other": "其他"
+      },
+      "fixTypes": {
+        "clock_in": "补签到",
+        "clock_out": "补签退"
+      }
+    },
+    "approve": "批准",
+    "reject": "拒绝"
+  }
+}

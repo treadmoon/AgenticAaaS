@@ -3,6 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Fastify, { FastifyInstance } from 'fastify';
+import fastifyJwt from '@fastify/jwt';
 import { intentsRouter } from '../../../src/api/routes/intents.js';
 import { createMockPrisma, createMockActor, createMockPosition, createMockIntent, MockPrisma } from '../helpers.js';
 
@@ -13,6 +14,7 @@ import { createMockPrisma, createMockActor, createMockPosition, createMockIntent
 describe('Intents API', () => {
   let app: FastifyInstance;
   let mockPrisma: MockPrisma;
+  let authHeader: { authorization: string };
 
   beforeEach(async () => {
     mockPrisma = createMockPrisma();
@@ -24,6 +26,15 @@ describe('Intents API', () => {
 
     app.decorate('ctx', { prisma: mockPrisma } as any);
     app.setErrorHandler(errorHandler);
+
+    // Register JWT plugin
+    await app.register(fastifyJwt, {
+      secret: 'test-secret'
+    });
+
+    // Generate auth token for protected routes
+    const token = app.jwt.sign({ id: 'user-1', email: 'test@example.com', name: 'Test User', role: 'admin' });
+    authHeader = { authorization: `Bearer ${token}` };
 
     // Mock policy evaluations
     app.decorate('zeroOrphanPolicy', {
@@ -223,6 +234,7 @@ describe('Intents API', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/api/intents',
+        headers: authHeader,
         payload: {
           type: 'ASSIGN',
           actorId: actor.id,
@@ -253,6 +265,7 @@ describe('Intents API', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/api/intents',
+        headers: authHeader,
         payload: {
           type: 'TERMINATE',
           actorId: actor.id,
@@ -302,6 +315,7 @@ describe('Intents API', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/api/intents',
+        headers: authHeader,
         payload: {
           type: 'TERMINATE',
           actorId: actor.id,
@@ -396,7 +410,8 @@ describe('Intents API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: `/api/intents/${intent.id}/approve`
+        url: `/api/intents/${intent.id}/approve`,
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(200);
@@ -409,7 +424,8 @@ describe('Intents API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: '/api/intents/880e8400-e29b-41d4-a716-446655440099/approve'
+        url: '/api/intents/880e8400-e29b-41d4-a716-446655440099/approve',
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(404);
@@ -429,7 +445,8 @@ describe('Intents API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: `/api/intents/${intent.id}/reject`
+        url: `/api/intents/${intent.id}/reject`,
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(200);
@@ -442,7 +459,8 @@ describe('Intents API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: '/api/intents/880e8400-e29b-41d4-a716-446655440099/reject'
+        url: '/api/intents/880e8400-e29b-41d4-a716-446655440099/reject',
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(404);
@@ -462,7 +480,8 @@ describe('Intents API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: `/api/intents/${intent.id}/cancel`
+        url: `/api/intents/${intent.id}/cancel`,
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(200);
@@ -475,7 +494,8 @@ describe('Intents API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: '/api/intents/880e8400-e29b-41d4-a716-446655440099/cancel'
+        url: '/api/intents/880e8400-e29b-41d4-a716-446655440099/cancel',
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(404);
@@ -511,7 +531,8 @@ describe('Intents API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: `/api/intents/${intent.id}/execute`
+        url: `/api/intents/${intent.id}/execute`,
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(200);
@@ -524,7 +545,8 @@ describe('Intents API', () => {
 
       const response = await app.inject({
         method: 'POST',
-        url: '/api/intents/880e8400-e29b-41d4-a716-446655440099/execute'
+        url: '/api/intents/880e8400-e29b-41d4-a716-446655440099/execute',
+        headers: authHeader
       });
 
       expect(response.statusCode).toBe(404);
@@ -545,6 +567,7 @@ describe('Intents API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: `/api/intents/${intent.id}/status`,
+        headers: authHeader,
         payload: {
           status: 'CANCELLED'
         }
@@ -559,6 +582,7 @@ describe('Intents API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: '/api/intents/880e8400-e29b-41d4-a716-446655440000/status',
+        headers: authHeader,
         payload: {
           status: 'EXECUTED'
         }
@@ -574,6 +598,7 @@ describe('Intents API', () => {
       const response = await app.inject({
         method: 'PATCH',
         url: '/api/intents/880e8400-e29b-41d4-a716-446655440099/status',
+        headers: authHeader,
         payload: {
           status: 'CANCELLED'
         }

@@ -3,12 +3,11 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { ActorService } from '../../services/actor.service.js';
+import { rbacService } from '../../services/rbac.service.js';
+import { RoleName } from '@prisma/client';
 
-interface JwtPayload {
-  id: string;
+interface LoginBody {
   email: string;
-  name: string;
-  role: string;
 }
 
 export async function authRouter(app: FastifyInstance): Promise<void> {
@@ -28,7 +27,7 @@ export async function authRouter(app: FastifyInstance): Promise<void> {
         }
       }
     }
-  }, async (request: FastifyRequest<{ Body: { email: string } }>, reply: FastifyReply) => {
+  }, async (request: FastifyRequest<{ Body: LoginBody }>, reply: FastifyReply) => {
     const { email } = request.body;
 
     const actor = await actorService.getByEmail(email);
@@ -41,11 +40,17 @@ export async function authRouter(app: FastifyInstance): Promise<void> {
       });
     }
 
-    const payload: JwtPayload = {
+    // Get role and permissions from RBAC service
+    const authData = await rbacService.getAuthData(actor.id);
+    const role: RoleName = authData?.role || 'EMPLOYEE';
+    const permissions: string[] = authData?.permissions || [];
+
+    const payload = {
       id: actor.id,
       email: actor.email,
       name: actor.name,
-      role: 'USER'
+      role,
+      permissions
     };
 
     const token = app.jwt.sign(payload);
@@ -57,7 +62,9 @@ export async function authRouter(app: FastifyInstance): Promise<void> {
           id: actor.id,
           email: actor.email,
           name: actor.name,
-          status: actor.status
+          status: actor.status,
+          role,
+          permissions
         }
       }
     });
@@ -74,10 +81,19 @@ export async function authRouter(app: FastifyInstance): Promise<void> {
   }, async (request: FastifyRequest, reply: FastifyReply) => {
     try {
       await request.jwtVerify();
-      const user: JwtPayload = request.user;
+      const user = request.user;
       const actor = await actorService.getByIdWithPosition(user.id);
 
-      return reply.send({ data: actor });
+      // Get fresh roles and permissions
+      const authData = await rbacService.getAuthData(actor.id);
+
+      return reply.send({
+        data: {
+          ...actor,
+          role: authData?.role || 'EMPLOYEE',
+          permissions: authData?.permissions || []
+        }
+      });
     } catch (err) {
       return reply.status(401).send({
         error: {

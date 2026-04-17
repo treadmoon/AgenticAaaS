@@ -3,6 +3,7 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { NodeService } from '../../services/node.service.js';
+import { authenticate } from '../middleware/auth.js';
 
 const nodeIdParams = {
   type: 'object' as const,
@@ -103,6 +104,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
       }
     }
   }, async (request: FastifyRequest<{ Body: { name: string; type: 'COMPANY' | 'DIVISION' | 'DEPARTMENT' | 'TEAM'; budgetLimit: number; hcQuota: number; parentId?: string | null; managerId?: string | null } }>, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const node = await nodeService.create(request.body);
 
     return reply.status(201).send({ data: node });
@@ -123,6 +125,7 @@ export async function nodesRouter(app: FastifyInstance): Promise<void> {
       }
     }
   }, async (request: FastifyRequest<{ Params: { nodeId: string }; Body: { name?: string; budgetLimit?: number; hcQuota?: number; managerId?: string | null } }>, reply: FastifyReply) => {
+    await authenticate(request, reply);
     const { nodeId } = request.params;
     const node = await nodeService.update(nodeId, request.body);
 

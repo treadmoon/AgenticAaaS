@@ -13,6 +13,12 @@ import { nodesRouter } from './routes/nodes.js';
 import { intentsRouter } from './routes/intents.js';
 import { snapshotsRouter } from './routes/snapshots.js';
 import { authRouter } from './routes/auth.js';
+import { chatRouter } from './routes/chat.js';
+import { chatHistoryRouter } from './routes/chat-history.js';
+import { notificationsRouter } from './routes/notifications.js';
+import { feedbackRouter } from './routes/feedback.js';
+import { adminRouter } from './routes/admin.js';
+import { approvalsRouter } from './routes/approvals.js';
 import { errorHandler } from './middleware/error.js';
 
 export interface AppContext {
@@ -44,9 +50,14 @@ export async function buildApp(): Promise<FastifyInstance> {
         version: '1.0.0'
       },
       servers: [
-        { url: 'http://localhost:3000', description: 'Development' }
+        { url: 'http://localhost:3069', description: 'Development' }
       ],
       tags: [
+        { name: 'auth', description: 'Authentication' },
+        { name: 'chat', description: 'AI Chat interface' },
+        { name: 'chat-history', description: 'Chat history management' },
+        { name: 'notifications', description: 'User notifications' },
+        { name: 'feedback', description: 'AI feedback' },
         { name: 'actors', description: 'Actor/Employee management' },
         { name: 'positions', description: 'Position/Role management' },
         { name: 'nodes', description: 'Organization node management' },
@@ -79,11 +90,17 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   await app.register(authRouter, { prefix: '/api/auth' });
+  await app.register(chatRouter, { prefix: '/api/chat' });
+  await app.register(chatHistoryRouter, { prefix: '/api/chat-history' });
+  await app.register(notificationsRouter, { prefix: '/api/notifications' });
+  await app.register(feedbackRouter, { prefix: '/api/feedback' });
   await app.register(actorsRouter, { prefix: '/api/actors' });
   await app.register(positionsRouter, { prefix: '/api/positions' });
   await app.register(nodesRouter, { prefix: '/api/nodes' });
   await app.register(intentsRouter, { prefix: '/api/intents' });
   await app.register(snapshotsRouter, { prefix: '/api/snapshots' });
+  await app.register(adminRouter, { prefix: '/api/admin' });
+  await app.register(approvalsRouter, { prefix: '/api/approvals' });
 
   return app;
 }
@@ -92,7 +109,7 @@ export async function startServer(): Promise<void> {
   const app = await buildApp();
 
   const host = process.env.HOST ?? '0.0.0.0';
-  const port = parseInt(process.env.PORT ?? '3000', 10);
+  const port = parseInt(process.env.PORT ?? '3069', 10);
 
   try {
     await app.listen({ host, port });
@@ -115,13 +132,15 @@ declare module '@fastify/jwt' {
       id: string;
       email: string;
       name: string;
-      role: string;
+      role: 'ADMIN' | 'HR' | 'MANAGER' | 'EMPLOYEE';
+      permissions: string[];
     };
     user: {
       id: string;
       email: string;
       name: string;
-      role: string;
+      role: 'ADMIN' | 'HR' | 'MANAGER' | 'EMPLOYEE';
+      permissions: string[];
     };
   }
 }
